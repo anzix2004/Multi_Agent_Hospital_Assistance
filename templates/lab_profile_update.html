@@ -1,0 +1,52 @@
+{% include "lab_header.html" %}
+
+{% if data['up']%}
+<div class="container mt-5">
+    <div class="card shadow-lg p-4 rounded">
+        <h2 class="text-center text-primary">🧪 Laboratory Profile</h2>
+        <form action="" method="post" enctype="multipart/form-data">
+            
+            <!-- Name -->
+            <div class="mb-3">
+                <label for="name" class="form-label">Laboratory Name:</label>
+                <input type="text" id="name" name="name" class="form-control" value="{{data['up'][0]['name']}}" required>
+            </div>
+
+            <!-- Place -->
+            <div class="mb-3">
+                <label for="place" class="form-label">Place:</label>
+                <input type="text" id="place" name="place" class="form-control"  value="{{data['up'][0]['place']}}" required>
+            </div>
+
+            <!-- Phone -->
+            <div class="mb-3">
+                <label for="phone" class="form-label">Phone:</label>
+                <input type="tel" id="phone" name="phone" class="form-control" required pattern="[0-9]{10}"  value="{{data['up'][0]['phone']}}" placeholder="Enter 10-digit phone number">
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label for="email" class="form-label">Email:</label>
+                <input type="email" id="email" name="email" class="form-control"  value="{{data['up'][0]['email']}}" required>
+            </div>
+
+            <!-- Username -->
+            
+            <div class="mb-3">
+                <label for="password" class="form-label">Image:</label>
+                <input type="file" id="" name="image" class="form-control" >
+            </div>
+
+            <!-- Submit Button -->
+            <div class="text-center">
+                <button type="submit" name="submit" class="btn btn-success">
+                    <i class="fas fa-user-plus"></i> Update
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endif%}
+{% include "admin_footer.html" %}

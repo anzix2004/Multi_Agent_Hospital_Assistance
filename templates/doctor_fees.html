@@ -1,0 +1,34 @@
+{% include "doctor_header.html" %}
+    <h1>&emsp;Manage Fees</h1>
+    <form method="post">
+        Enter the amount:<input type="number" name="amount" required><br><br>
+        <input type="submit" name="submit">
+    </form><br>
+    {% if data['fees']!=null %}
+    <table class="table">
+        <thead class="table-success">
+            <tr>
+                <th>Sl No.</th>
+                <th>Fee_id</th>
+                <th>Doctor_id</th>
+                <th>Amount</th>
+                <th>Datetime</th>
+            </tr>
+        </thead>
+        
+
+        {% for row in data['fees'] %}
+
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ row['fee_id'] }}</td>
+            <td>{{ row['consulting_id'] }}</td>
+            <td>{{ row['amount']}}</td>
+            <td>{{ row['date_time']}}</td>
+        </tr>
+
+        {% endfor %}
+        {% endif %}
+    </table>
+
+{% include "doctor_footer.html" %}

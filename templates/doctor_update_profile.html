@@ -1,0 +1,131 @@
+{% include 'doctor_header.html'%}
+
+<section id="doctor-profile" class="section light-background py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-md-10">
+        <div class="card shadow-lg border-0 rounded-4 p-4 p-md-5 bg-white">
+          
+          <div class="text-center mb-4">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-2">
+              <i class="bi bi-person-badge me-1"></i>Physician Profile
+            </span>
+            <h2 class="fw-bold text-dark">Update Doctor Profile</h2>
+            <p class="text-muted small">
+              Manage your professional credentials, contact information, and clinic details shown to patients.
+            </p>
+          </div>
+
+          {% if data['up'] %}
+          {% set doc = data['up'][0] %}
+          <form method="post" enctype="multipart/form-data">
+            
+            <!-- Personal Information -->
+            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+              <i class="bi bi-person me-2"></i>Personal & Contact Details
+            </h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">First Name *</label>
+                <input type="text" name="fname" value="{{ doc['first_name'] }}" class="form-control" required placeholder="Doctor's first name">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Last Name *</label>
+                <input type="text" name="lname" value="{{ doc['last_name'] }}" class="form-control" required placeholder="Doctor's last name">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Email Address *</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope"></i></span>
+                  <input type="email" name="email" value="{{ doc['email'] }}" class="form-control border-start-0" required placeholder="doctor@hospital.com">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Phone Number (10 digits) *</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-telephone"></i></span>
+                  <input type="tel" name="phone" value="{{ doc['phone'] }}" pattern="[0-9]{10}" class="form-control border-start-0" required placeholder="10-digit number">
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label fw-semibold text-secondary small">Clinic / Residence Name *</label>
+                <input type="text" name="hname" value="{{ doc['house_name'] }}" class="form-control" required placeholder="Clinic name">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold text-secondary small">City / Place *</label>
+                <input type="text" name="place" value="{{ doc['place'] }}" class="form-control" required placeholder="City">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold text-secondary small">Landmark *</label>
+                <input type="text" name="lmark" value="{{ doc['landmark'] }}" class="form-control" required placeholder="Nearby landmark">
+              </div>
+            </div>
+
+            <!-- Medical Credentials -->
+            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+              <i class="bi bi-award me-2"></i>Medical Qualification & Profile Photo
+            </h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-12">
+                <label class="form-label fw-semibold text-secondary small">Primary Qualification *</label>
+                <select name="qualification" id="qualification" class="form-select" required>
+                  <option value="{{ doc['qualification'] }}" selected>{{ doc['qualification'] }} (Current)</option>
+                  <option value="MD">Doctor of Medicine (MD)</option>
+                  <option value="MBBS">MBBS (Bachelor of Medicine & Surgery)</option>
+                  <option value="MS">MS (Master of Surgery)</option>
+                  <option value="DM / MCh">DM / MCh (Super Specialty)</option>
+                  <option value="DNB">DNB (Diplomate of National Board)</option>
+                  <option value="BPT">BPT (Physiotherapy)</option>
+                </select>
+              </div>
+
+              <div class="col-md-12">
+                <div class="d-flex align-items-center gap-3 mb-3 p-3 border rounded-3 bg-light">
+                  {% if doc['path'] %}
+                    <img src="/{{ doc['path'] }}" alt="Current Photo" class="rounded-circle shadow-sm" style="width: 64px; height: 64px; object-fit: cover;">
+                  {% else %}
+                    <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
+                      <i class="bi bi-person-badge fs-2"></i>
+                    </div>
+                  {% endif %}
+                  <div>
+                    <span class="fw-semibold text-dark small d-block">Current Profile Headshot</span>
+                    <span class="text-muted small">Choose a new file below if you wish to replace your photo.</span>
+                  </div>
+                </div>
+
+                <label class="form-label fw-semibold text-secondary small">Replace Headshot</label>
+                <input type="file" name="image" class="form-control" accept="image/*">
+                <div class="form-text small text-muted">Upload a clear professional portrait (JPG, PNG).</div>
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="d-grid mt-4">
+              <button type="submit" name="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm fw-semibold">
+                <i class="bi bi-check-circle-fill me-2"></i>Save Profile Changes
+              </button>
+            </div>
+
+            <div class="text-center mt-3">
+              <a href="/doctor" class="text-muted small text-decoration-none">
+                <i class="bi bi-arrow-left me-1"></i>Back to Doctor Dashboard
+              </a>
+            </div>
+
+          </form>
+          {% else %}
+          <div class="alert alert-warning text-center rounded-3">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>No doctor profile details found.
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include 'public_footer.html'%}

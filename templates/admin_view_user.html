@@ -1,0 +1,34 @@
+{% include "admin_header.html" %}
+    <h1>&emsp;View Users</h1>
+
+    <table class="table">
+        <thead class="table-success">
+        <tr>
+            <th>Sl No.</th>
+            <th>First name</th>
+            <th>Last name</th>
+            <th>House name</th>
+            <th>Place</th>
+            <th>Phone</th>
+            <th>Email</th>
+        </tr>
+    </thead>
+
+        {% for row in data['view_user'] %}
+
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ row['first_name'] }}</td>
+            <td>{{ row['last_name'] }}</td>
+            <td>{{ row['house_name']}}</td>
+            <td>{{ row['place']}}</td>
+            <td>{{ row['phone']}}</td>
+            <td>{{ row['email']}}</td>
+            <td><img src="/{{ row['path'] }}"  width="200" height="200"></td>
+
+        </tr>
+
+        {% endfor %}
+    </table>
+    
+    {% include "admin_footer.html" %}

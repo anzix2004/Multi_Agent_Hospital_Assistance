@@ -1,0 +1,29 @@
+{% include "admin_header.html" %}
+    <h1>&emsp;View Complaint</h1>
+
+    <table class="table">
+        <thead class="table-success">
+        <tr>
+            <th>Sl No.</th>
+            <th>Complaint</th>
+            <th>Reply</th>
+            <th>Date_time</th>
+        </tr>
+    </thead>
+
+        {% for row in data['view_complaint'] %}
+
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ row['complaint'] }}</td>
+            <td>{{ row['reply']}}</td>
+            <td>{{ row['date_time']}}</td>
+            {% if row['reply']=='pending' %}
+            <td><a href="/admin_send_reply?id={{row['complaint_id']}}">Send Reply</a></td>
+            {% endif %}
+        </tr>
+
+        {% endfor %}
+    </table>
+    
+    {% include "admin_footer.html" %}

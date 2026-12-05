@@ -1,0 +1,36 @@
+{% include "user_header.html" %}
+
+<div class="container mt-5">
+    <div class="card shadow-lg p-4 rounded">
+        <h2 class="text-center text-primary">Booking Confirmation</h2>
+
+        {% if data['status'] == 'success' %}
+            <div class="alert alert-success text-center">
+                <h4>✅ Your booking was successful!</h4>
+                <hr>
+                <p><strong>Booking ID:</strong> <span class="badge bg-info text-dark">{{ data['data'] }}</span></p>
+                <p><strong>Time Slot:</strong> <span class="badge bg-warning text-dark">{{ data['slot'] }}</span></p>
+                <p><strong>Status:</strong> <span class="badge bg-secondary">Pending (Waiting for approval)</span></p>
+            </div>
+            <div class="text-center">
+                <a href="{{ url_for('api.user_home') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-home"></i> Go to Dashboard
+                </a>
+            </div>
+
+        {% else %}
+            <div class="alert alert-danger text-center">
+                <h4>❌ Booking Failed</h4>
+                <p>{{ data['message'] }}</p>
+            </div>
+            <div class="text-center">
+                <a href="{{ url_for('api.booking_time', consulting_id=request.args['conid']) }}" 
+                   class="btn btn-danger btn-lg">
+                    <i class="fas fa-redo"></i> Try Again
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% include "admin_footer.html" %}

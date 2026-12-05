@@ -1,0 +1,31 @@
+{% include "user_header.html" %}
+
+<center><h2>Available Time Slots</h2>
+</center>
+{% if data['status'] == 'success' %}
+    <table class="table">
+        <thead class="table-success">
+            <tr>
+                <th>Sl No.</th>
+                <th>Time Slot</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for slot in data['available_slots'] %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ slot }}</td>
+                    <td>
+                        <a href="{{ url_for('api.ubook', conid=consulting_id or request.args.get('consulting_id'), logid=session['lid']) }}" 
+                           class="btn btn-primary">Book</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No available slots found.</p>
+{% endif %}
+
+{% include "admin_footer.html" %}

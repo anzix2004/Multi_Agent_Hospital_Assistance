@@ -1,0 +1,385 @@
+{% include "user_header.html" %}
+
+<style>
+  .chat-page {
+    background-color: #f1f5f9;
+    min-height: calc(100vh - 120px);
+    padding: 24px 0 60px 0;
+  }
+
+  .chat-container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px -5px rgba(25, 119, 204, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 75vh;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+  }
+
+  .chat-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0369a1 100%);
+    color: #ffffff;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    z-index: 10;
+  }
+
+  .doc-chat-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+
+  .chat-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .msg-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    max-width: 78%;
+  }
+
+  .msg-row.outgoing {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .msg-row.incoming {
+    align-self: flex-start;
+  }
+
+  .msg-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .msg-bubble {
+    padding: 12px 18px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    position: relative;
+    word-break: break-word;
+  }
+
+  .msg-row.outgoing .msg-bubble {
+    background: linear-gradient(135deg, #1977cc 0%, #0284c7 100%);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+    box-shadow: 0 3px 10px rgba(25, 119, 204, 0.2);
+  }
+
+  .msg-row.incoming .msg-bubble {
+    background: #ffffff;
+    color: #1e293b;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e2e8f0;
+  }
+
+  .msg-time {
+    font-size: 10.5px;
+    margin-top: 4px;
+    display: block;
+  }
+
+  .msg-row.outgoing .msg-time {
+    color: rgba(255, 255, 255, 0.8);
+    text-align: right;
+  }
+
+  .msg-row.incoming .msg-time {
+    color: #94a3b8;
+  }
+
+  .chat-footer {
+    background: #ffffff;
+    padding: 16px 20px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .chat-input-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chat-input-box input {
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    border-radius: 25px;
+    padding: 12px 20px;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .chat-input-box input:focus {
+    border-color: #1977cc;
+    box-shadow: 0 0 0 3px rgba(25, 119, 204, 0.15);
+  }
+
+  .send-btn {
+    background: #1977cc;
+    color: #ffffff;
+    border: none;
+    border-radius: 50%;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 3px 8px rgba(25, 119, 204, 0.25);
+  }
+
+  .send-btn:hover {
+    background: #1565c0;
+    transform: scale(1.05);
+  }
+
+  .empty-chat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #94a3b8;
+    text-align: center;
+    padding: 30px;
+  }
+</style>
+
+<div class="chat-page">
+  <div class="container">
+    <div class="chat-container">
+
+      <!-- Header with Doctor Profile Details -->
+      <div class="chat-header">
+        <div class="d-flex align-items-center">
+          <a href="/user_messages" class="btn btn-outline-light btn-sm rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;" title="Back to Messages">
+            <i class="bi bi-arrow-left"></i>
+          </a>
+          <div class="position-relative me-3">
+            {% if data.doctor.path %}
+              <img src="/{{ data.doctor.path }}" alt="Dr. {{ data.doctor.first_name }}" class="doc-chat-avatar"
+                   onerror="this.src='/static/assets/img/doctors/doctors-1.jpg';">
+            {% else %}
+              <div class="rounded-circle bg-white text-primary d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                <i class="bi bi-person-fill fs-4"></i>
+              </div>
+            {% endif %}
+            <span class="position-absolute bottom-0 end-0 bg-success border border-white rounded-circle p-1" title="Online"></span>
+          </div>
+          <div>
+            <div class="fw-bold fs-6 text-white mb-0">Dr. {{ data.doctor.first_name }} {{ data.doctor.last_name }}</div>
+            <div class="small text-light opacity-75">
+              <span class="badge bg-light text-primary px-2 py-0 me-1">{{ data.doctor.qualification }}</span>
+              <span><i class="bi bi-geo-alt me-1"></i>{{ data.doctor.place }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <a href="/userviewconsulting_times?doctor_id={{ data.doctor.doctor_id }}" class="btn btn-outline-light btn-sm rounded-pill px-3 d-none d-sm-inline-block">
+            <i class="bi bi-calendar-event me-1"></i>Consulting Slots
+          </a>
+          <button type="button" class="btn btn-outline-light btn-sm rounded-circle" onclick="fetchChatMessages()" title="Refresh Chat">
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages Body -->
+      <div class="chat-body" id="chatMessagesBox">
+        {% if data.view_chat %}
+          {% for msg in data.view_chat %}
+            {% if msg.sender_type == 'user' %}
+              <!-- Outgoing Patient Message -->
+              <div class="msg-row outgoing" data-msg-id="{{ msg.chat_id }}">
+                <div class="msg-bubble">
+                  <div>{{ msg.message }}</div>
+                  <span class="msg-time">{{ msg.date_time }} <i class="bi bi-check2"></i></span>
+                </div>
+              </div>
+            {% else %}
+              <!-- Incoming Doctor Message -->
+              <div class="msg-row incoming" data-msg-id="{{ msg.chat_id }}">
+                {% if data.doctor.path %}
+                  <img src="/{{ data.doctor.path }}" alt="Doctor" class="msg-avatar" onerror="this.src='/static/assets/img/doctors/doctors-1.jpg';">
+                {% else %}
+                  <div class="rounded-circle bg-primary text-white msg-avatar d-flex align-items-center justify-content-center" style="font-size: 13px;">
+                    Dr
+                  </div>
+                {% endif %}
+                <div class="msg-bubble">
+                  <div>{{ msg.message }}</div>
+                  <span class="msg-time">{{ msg.date_time }}</span>
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <div class="empty-chat" id="emptyChatPlaceholder">
+            <i class="bi bi-chat-heart fs-1 text-primary opacity-50 mb-3"></i>
+            <h6 class="fw-bold text-dark">Direct Consultation with Dr. {{ data.doctor.first_name }} {{ data.doctor.last_name }}</h6>
+            <p class="small text-muted mb-0">Ask health queries, share symptom updates, or discuss prescriptions directly.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Chat Input Footer -->
+      <div class="chat-footer">
+        <form id="chatForm" class="chat-input-box" onsubmit="sendMessage(event)">
+          <input type="text" id="msgInput" name="msg" placeholder="Type your medical query or message here..." autocomplete="off" required>
+          <button type="submit" class="send-btn" id="sendBtn" title="Send Message">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const doctorId = "{{ data.doctor_id }}";
+  const chatBox = document.getElementById("chatMessagesBox");
+  const msgInput = document.getElementById("msgInput");
+  const doctorAvatar = "{{ data.doctor.path }}";
+
+  function scrollToBottom() {
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  // Scroll to bottom immediately on load
+  window.addEventListener("DOMContentLoaded", () => {
+    scrollToBottom();
+  });
+
+  // AJAX message sender
+  async function sendMessage(e) {
+    e.preventDefault();
+    const text = msgInput.value.trim();
+    if (!text) return;
+
+    // Clear input
+    msgInput.value = "";
+
+    // Temporarily append local message
+    const emptyPl = document.getElementById("emptyChatPlaceholder");
+    if (emptyPl) emptyPl.remove();
+
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    const row = document.createElement("div");
+    row.className = "msg-row outgoing";
+    row.innerHTML = `
+      <div class="msg-bubble">
+        <div>${escapeHtml(text)}</div>
+        <span class="msg-time">${timeStr} <i class="bi bi-check2"></i></span>
+      </div>
+    `;
+    chatBox.appendChild(row);
+    scrollToBottom();
+
+    // Send POST
+    const formData = new FormData();
+    formData.append("msg", text);
+
+    try {
+      await fetch(`/send_msg?doctor_id=${doctorId}&ajax=1`, {
+        method: "POST",
+        body: formData,
+        headers: { "X-Requested-With": "XMLHttpRequest" }
+      });
+    } catch (err) {
+      console.error("Error sending message:", err);
+    }
+  }
+
+  // Live polling for incoming messages every 3.5 seconds
+  async function fetchChatMessages() {
+    try {
+      const res = await fetch(`/api_get_chat?doctor_id=${doctorId}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.status === "success" && data.messages) {
+        renderMessages(data.messages);
+      }
+    } catch (e) {
+      console.error("Polling error:", e);
+    }
+  }
+
+  function renderMessages(messages) {
+    if (!messages || messages.length === 0) return;
+    const existingCount = chatBox.querySelectorAll(".msg-row").length;
+    if (messages.length === existingCount) return; // No new messages
+
+    const emptyPl = document.getElementById("emptyChatPlaceholder");
+    if (emptyPl) emptyPl.remove();
+
+    chatBox.innerHTML = "";
+    messages.forEach(m => {
+      if (m.sender_type === "user") {
+        const row = document.createElement("div");
+        row.className = "msg-row outgoing";
+        row.innerHTML = `
+          <div class="msg-bubble">
+            <div>${escapeHtml(m.message)}</div>
+            <span class="msg-time">${m.time} <i class="bi bi-check2"></i></span>
+          </div>
+        `;
+        chatBox.appendChild(row);
+      } else {
+        const row = document.createElement("div");
+        row.className = "msg-row incoming";
+        row.innerHTML = `
+          <img src="/${doctorAvatar}" alt="Doctor" class="msg-avatar" onerror="this.src='/static/assets/img/doctors/doctors-1.jpg';">
+          <div class="msg-bubble">
+            <div>${escapeHtml(m.message)}</div>
+            <span class="msg-time">${m.time}</span>
+          </div>
+        `;
+        chatBox.appendChild(row);
+      }
+    });
+    scrollToBottom();
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.innerText = text;
+    return div.innerHTML;
+  }
+
+  // Poll every 3.5 seconds
+  setInterval(fetchChatMessages, 3500);
+</script>
+
+{% include "admin_footer.html" %}

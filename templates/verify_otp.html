@@ -1,0 +1,86 @@
+{% include 'public_header.html' %}
+
+<section id="hero" class="hero section light-background" style="min-height: 80vh; display: flex; align-items: center;">
+    <img src="/static/assets/img/hero-bg.jpg" alt="" data-aos="fade-in">
+
+    <div class="container position-relative">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow border-0 rounded-4 p-4 text-center" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+                    
+                    <div class="mb-3">
+                        <div class="d-inline-flex align-items-center justify-content-center p-3 bg-primary bg-opacity-10 text-primary rounded-circle mb-2">
+                            <i class="bi bi-shield-lock-fill fs-1"></i>
+                        </div>
+                        <h3 class="fw-bold text-dark mb-1">Verify OTP</h3>
+                        <p class="text-muted small">
+                            {% if session.get('email') %}
+                                Enter the 6-digit code sent to <br><strong>{{ session.get('email') }}</strong>
+                            {% else %}
+                                Please enter the 6-digit verification code sent to your email.
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Flash messages -->
+                    {% with messages = get_flashed_messages() %}
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-danger py-2 small rounded-3 mb-3">
+                                    <i class="bi bi-exclamation-circle-fill me-1"></i> {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <!-- Instant OTP Helper for Local Testing / Blocked SMTP -->
+                    {% if session.get('otp') %}
+                    <div class="alert alert-light border border-primary p-3 mb-3 rounded-3 text-start shadow-sm" style="background: #f0f7ff;">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <span class="small fw-bold text-primary">
+                                <i class="bi bi-key-fill text-warning me-1"></i> Your Verification Code:
+                            </span>
+                            <span class="badge bg-primary fs-6 px-3 py-1 font-monospace">{{ session.get('otp') }}</span>
+                        </div>
+                        <small class="text-muted d-block" style="font-size: 0.78rem;">
+                            (If email delivery is delayed by ISP network filters, use the code above)
+                        </small>
+                        <button type="button" class="btn btn-sm btn-outline-primary mt-2 w-100 rounded-pill py-1 fw-bold" onclick="document.getElementById('otp').value='{{ session.get('otp') }}'">
+                            <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Auto-Fill OTP ({{ session.get('otp') }})
+                        </button>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="/verify_otp">
+                        <div class="mb-3">
+                            <input type="text" name="otp" id="otp" 
+                                   class="form-control text-center fs-3 fw-bold text-primary rounded-3" 
+                                   maxlength="6" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" 
+                                   style="letter-spacing: 0.5rem;" required autofocus pattern="[0-9]{6}">
+                            <div class="form-text small text-muted mt-2">
+                                The code is valid for 5 minutes.
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-semibold">
+                                <i class="bi bi-check2-circle me-1"></i> Verify OTP
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-2 border-top">
+                        <a href="/login" class="text-muted small text-decoration-none">
+                            <i class="bi bi-arrow-left me-1"></i> Back to Login
+                        </a>
+                        <a href="/resend_otp" class="text-primary small fw-semibold text-decoration-none">
+                            <i class="bi bi-arrow-repeat me-1"></i> Resend OTP
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'public_footer.html' %}

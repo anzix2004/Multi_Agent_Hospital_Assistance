@@ -1,0 +1,27 @@
+{% include "doctor_header.html" %}
+    <h1>&emsp;View payment</h1>
+    <table class="table">
+        <thead class="table-success">
+        <tr>
+            <th>Sl No.</th>
+            <th>payment_id</th>
+            <th>booking_id</th>
+            <th>Date_time</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+        {% for row in data['payments'] %}
+
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ row['payment_id']}}</td>
+            <td>{{ row['booking_id']}}</td>
+            <td>{{ row['date_time']}}</td>
+            <td>{{ row['Status']}}</td>
+        </tr>
+
+        {% endfor %}
+    </table>
+
+{% include "doctor_footer.html" %}

@@ -1,0 +1,215 @@
+{% include "lab_header.html" %}
+
+<style>
+  .lab-card {
+    border-radius: 18px;
+    box-shadow: 0 4px 20px -2px rgba(25, 119, 204, 0.08);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    background: #ffffff;
+  }
+  .doc-avatar-thumb {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+  }
+</style>
+
+<div class="container-fluid px-lg-5 mt-4 mb-5">
+    <!-- Header Banner -->
+    <div class="p-4 mb-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0284c7 100%); color: #ffffff;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <span class="badge bg-light text-primary px-3 py-1 rounded-pill mb-2">
+                    <i class="bi bi-cpu-fill me-1"></i>AI OCR Diagnostic Intelligence
+                </span>
+                <h2 class="fw-bold mb-1 text-white">Diagnostic Laboratory Requests & OCR Processing</h2>
+                <p class="mb-0 text-light opacity-75 small">
+                    Manage patient diagnostic requests, upload medical test reports, execute multi-agent OCR analysis, and route findings directly to treating physicians.
+                </p>
+            </div>
+            <div>
+                <a href="/laboratoryhome" class="btn btn-outline-light btn-sm rounded-pill px-3 py-2">
+                    <i class="bi bi-house me-1"></i>Lab Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Requests Table -->
+    <div class="lab-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-clipboard2-pulse-fill text-primary me-2"></i>Patient Test Requests
+                </h5>
+                <span class="text-muted small">All lab requisitions, OCR status, and doctor dispatch tracking</span>
+            </div>
+            <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill">
+                {{ data['view_requests']|length }} Request{% if data['view_requests']|length != 1 %}s{% endif %}
+            </span>
+        </div>
+
+        {% if data['view_requests'] %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light text-center">
+                        <tr>
+                            <th>#</th>
+                            <th class="text-start">Patient Details</th>
+                            <th class="text-start">Prescribed Treating Doctor</th>
+                            <th>Report Document</th>
+                            <th>Test Fee</th>
+                            <th>Date</th>
+                            <th>Acuity / Alert</th>
+                            <th>OCR & Analysis Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-center">
+                        {% for row in data['view_requests'] %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <!-- Patient -->
+                                <td class="text-start">
+                                    <div class="fw-bold text-dark">{{ row['first_name'] }} {{ row['last_name'] }}</div>
+                                    <div class="small text-muted">
+                                        <i class="bi bi-telephone me-1"></i>{{ row['phone'] }} &bull; {{ row['place'] }}
+                                    </div>
+                                    <span class="badge bg-light text-secondary border small mt-1">#PAT-{{ row['user_id'] }}</span>
+                                </td>
+
+                                <!-- Prescribed Doctor -->
+                                <td class="text-start">
+                                    {% if row['doc_fname'] %}
+                                        <div class="d-flex align-items-center">
+                                            {% if row['doc_photo'] %}
+                                                <img src="/{{ row['doc_photo'] }}" alt="Dr. {{ row['doc_fname'] }}" class="doc-avatar-thumb me-2"
+                                                     onerror="this.src='/static/assets/img/doctors/doctors-1.jpg';">
+                                            {% else %}
+                                                <div class="rounded-circle bg-light text-primary d-flex align-items-center justify-content-center me-2" style="width: 38px; height: 38px;">
+                                                    <i class="bi bi-person-fill"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <div class="fw-semibold text-dark">Dr. {{ row['doc_fname'] }} {{ row['doc_lname'] }}</div>
+                                                <div class="text-muted small">{{ row['doc_qual'] }}</div>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border">Unassigned</span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Report Document -->
+                                <td>
+                                    {% if row['file'] and row['file'] != 'pending' %}
+                                        <a href="/{{ row['file'] }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            <i class="bi bi-file-earmark-medical me-1"></i>View File
+                                        </a>
+                                    {% else %}
+                                        <span class="badge bg-light text-muted border">Pending Upload</span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Amount -->
+                                <td>
+                                    {% if row['amount'] and row['amount'] != 'pending' %}
+                                        <span class="fw-bold text-success">₹{{ row['amount'] }}</span>
+                                    {% else %}
+                                        <span class="text-muted small">Not Set</span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Date -->
+                                <td><small class="text-muted">{{ row['date'] }}</small></td>
+
+                                <!-- Acuity -->
+                                <td>
+                                    {% if row['critical_alert'] == 'Critical' %}
+                                        <span class="badge bg-danger text-white px-2 py-1 rounded-pill">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i>CRITICAL
+                                        </span>
+                                    {% elif row['critical_alert'] == 'Urgent' or row['critical_alert'] == 'Abnormal' %}
+                                        <span class="badge bg-warning text-dark px-2 py-1 rounded-pill">
+                                            <i class="bi bi-exclamation-circle-fill me-1"></i>{{ row['critical_alert'] }}
+                                        </span>
+                                    {% elif row['critical_alert'] == 'Normal' and row['ocr_text'] %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">
+                                            <i class="bi bi-check-circle-fill me-1"></i>Normal
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted small">—</span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- OCR & Analysis Status -->
+                                <td>
+                                    {% if row['ocr_text'] or row['ai_analysis'] %}
+                                        <div>
+                                            <span class="badge bg-success text-white px-2 py-1 rounded-pill">
+                                                <i class="bi bi-check2-circle me-1"></i>Analyzed & Sent
+                                            </span>
+                                            {% if row['doc_fname'] %}
+                                                <div class="small text-muted mt-1">To Dr. {{ row['doc_fname'] }}</div>
+                                            {% endif %}
+                                        </div>
+                                    {% elif row['file'] and row['file'] != 'pending' %}
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 rounded-pill">
+                                            File Ready (Pending OCR)
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-light text-secondary border px-2 py-1 rounded-pill">
+                                            Awaiting Report
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Actions -->
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-1 flex-wrap">
+                                        <!-- Upload / Re-Upload File -->
+                                        <a href="/lab_add_file?request_id={{ row['request_id'] }}" class="btn btn-sm btn-info text-white rounded-pill px-3" title="Upload Report & Run OCR">
+                                            <i class="bi bi-cloud-arrow-up-fill me-1"></i>Upload & OCR
+                                        </a>
+
+                                        <!-- If file uploaded, allow viewing or triggering analysis -->
+                                        {% if row['file'] and row['file'] != 'pending' %}
+                                            {% if row['ocr_text'] or row['ai_analysis'] %}
+                                                <a href="/lab_view_analysis/{{ row['request_id'] }}" class="btn btn-sm btn-primary rounded-pill px-3" title="View OCR & Clinical Findings">
+                                                    <i class="bi bi-file-earmark-text-fill me-1"></i>View Analysis
+                                                </a>
+                                            {% else %}
+                                                <a href="/lab_analyze_report/{{ row['request_id'] }}" class="btn btn-sm btn-warning rounded-pill px-3" title="Run OCR Agent Now">
+                                                    <i class="bi bi-cpu-fill me-1"></i>Run OCR
+                                                </a>
+                                            {% endif %}
+                                        {% endif %}
+
+                                        <!-- Set fee amount if pending -->
+                                        {% if row['amount'] == 'pending' or not row['amount'] %}
+                                            <a href="/lab_add_amount?request_id={{ row['request_id'] }}" class="btn btn-sm btn-outline-success rounded-pill px-2" title="Set Fee Amount">
+                                                <i class="bi bi-currency-rupee"></i>Fee
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <div class="rounded-circle bg-light text-primary d-inline-flex p-3 mb-3">
+                    <i class="bi bi-inbox fs-1"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-1">No Laboratory Requests Found</h5>
+                <p class="text-muted small">Patients have not submitted any test requests to this facility yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% include "admin_footer.html" %}

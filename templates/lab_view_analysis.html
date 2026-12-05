@@ -1,0 +1,249 @@
+{% include "lab_header.html" %}
+
+<style>
+  .analysis-card {
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px -2px rgba(25, 119, 204, 0.08);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .biomarker-table th {
+    background-color: #f8fafc;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #475569;
+  }
+  .doc-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+  }
+</style>
+
+<div class="container-fluid px-lg-5 my-4">
+    <!-- Top Summary Banner -->
+    <div class="p-4 mb-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0369a1 100%); color: #ffffff;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-light text-primary px-3 py-1 rounded-pill">
+                        <i class="bi bi-file-earmark-medical-fill me-1"></i>Diagnostic OCR Analysis
+                    </span>
+                    {% if report.critical_alert == 'Critical' %}
+                        <span class="badge bg-danger text-white px-3 py-1 rounded-pill">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>CRITICAL ACUITY
+                        </span>
+                    {% elif report.critical_alert in ['Urgent', 'Abnormal'] %}
+                        <span class="badge bg-warning text-dark px-3 py-1 rounded-pill">
+                            <i class="bi bi-exclamation-circle-fill me-1"></i>{{ report.critical_alert|upper }}
+                        </span>
+                    {% else %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill">
+                            <i class="bi bi-check-circle-fill me-1"></i>PHYSIOLOGICAL NORMAL
+                        </span>
+                    {% endif %}
+                </div>
+                <h2 class="fw-bold mb-1 text-white">{{ analysis.report_title|default('Clinical Diagnostic Panel') }}</h2>
+                <p class="mb-0 text-light opacity-75 small">
+                    OCR Extracted & AI Analyzed on {{ report.analyzed_at }} &bull; Dispatched to Prescribed Physician
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                {% if report.file %}
+                    <a href="/{{ report.file }}" target="_blank" class="btn btn-outline-light btn-sm rounded-pill px-3 py-2">
+                        <i class="bi bi-eye me-1"></i>View Original File
+                    </a>
+                {% endif %}
+                <a href="/lab_view_request" class="btn btn-primary btn-sm rounded-pill px-3 py-2">
+                    <i class="bi bi-arrow-left me-1"></i>All Requests
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left: Patient & Prescribed Doctor Metadata -->
+        <div class="col-lg-4">
+            <!-- Patient Info Card -->
+            <div class="analysis-card mb-4">
+                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                    <i class="bi bi-person-fill text-primary me-2"></i>Patient Information
+                </h6>
+                <div class="mb-2">
+                    <span class="text-muted small">Full Name:</span>
+                    <div class="fw-bold text-dark">{{ report.first_name }} {{ report.last_name }}</div>
+                </div>
+                <div class="mb-2">
+                    <span class="text-muted small">Patient ID:</span>
+                    <div><span class="badge bg-light text-secondary border">#PAT-{{ report.user_id }}</span></div>
+                </div>
+                <div class="mb-2">
+                    <span class="text-muted small">Contact:</span>
+                    <div class="text-dark small"><i class="bi bi-telephone me-1"></i>{{ report.phone }}</div>
+                    <div class="text-dark small"><i class="bi bi-geo-alt me-1"></i>{{ report.place }}</div>
+                </div>
+            </div>
+
+            <!-- Prescribed Doctor Transmission Card -->
+            <div class="analysis-card">
+                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                    <i class="bi bi-send-check-fill text-success me-2"></i>Prescribed Treating Doctor
+                </h6>
+                {% if report.doc_fname %}
+                    <div class="d-flex align-items-center mb-3">
+                        {% if report.doc_photo %}
+                            <img src="/{{ report.doc_photo }}" alt="Dr. {{ report.doc_fname }}" class="doc-avatar me-3"
+                                 onerror="this.src='/static/assets/img/doctors/doctors-1.jpg';">
+                        {% else %}
+                            <div class="rounded-circle bg-light text-primary d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <i class="bi bi-person-fill fs-4"></i>
+                            </div>
+                        {% endif %}
+                        <div>
+                            <div class="fw-bold text-dark">Dr. {{ report.doc_fname }} {{ report.doc_lname }}</div>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle small">{{ report.doc_qual }}</span>
+                        </div>
+                    </div>
+                    <div class="p-2 bg-success-subtle text-success border border-success-subtle rounded-3 small text-center fw-semibold">
+                        <i class="bi bi-check2-all me-1"></i>Dispatched & Transmitted to Doctor
+                    </div>
+                    <div class="text-muted small text-center mt-2">
+                        Sent on: {{ report.sent_to_doctor_at }}
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning small mb-0">
+                        No treating doctor was assigned during dispatch.
+                    </div>
+                {% endif %}
+
+                <!-- Re-dispatch or change doctor button -->
+                <div class="mt-3 text-center">
+                    <a href="/lab_analyze_report/{{ report.request_id }}" class="btn btn-outline-secondary btn-sm rounded-pill w-100">
+                        <i class="bi bi-arrow-repeat me-1"></i>Re-Analyze or Change Doctor
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Diagnostic Biomarkers & Interpretation -->
+        <div class="col-lg-8">
+            <!-- Abnormal Findings Banner if any -->
+            {% if analysis.abnormal_findings %}
+                <div class="alert alert-warning border-warning shadow-sm rounded-3 mb-4">
+                    <h6 class="fw-bold text-warning-emphasis mb-2">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Abnormal & Pathological Findings Flagged
+                    </h6>
+                    <ul class="mb-0 ps-3 small text-warning-emphasis">
+                        {% for finding in analysis.abnormal_findings %}
+                            <li>{{ finding }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <!-- Biomarkers Breakdown Table -->
+            <div class="analysis-card mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <div>
+                        <h5 class="fw-bold text-dark mb-0">
+                            <i class="bi bi-table text-primary me-2"></i>OCR Extracted Biomarker Breakdown
+                        </h5>
+                        <span class="text-muted small">Parameters observed, measured units, reference intervals, and status flags</span>
+                    </div>
+                    <span class="badge bg-light text-secondary border px-3 py-1 rounded-pill">
+                        {{ analysis.biomarkers|length }} Analyzed
+                    </span>
+                </div>
+
+                {% if analysis.biomarkers %}
+                    <div class="table-responsive">
+                        <table class="table biomarker-table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Test Parameter</th>
+                                    <th>Observed Result</th>
+                                    <th>Biological Reference Interval</th>
+                                    <th class="text-end">Clinical Flag</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for b in analysis.biomarkers %}
+                                    <tr>
+                                        <td>
+                                            <span class="fw-bold text-dark">{{ b.name }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="fw-bold fs-6 {% if b.flag == 'CRITICAL' %}text-danger{% elif b.flag in ['HIGH', 'LOW'] %}text-warning{% else %}text-dark{% endif %}">
+                                                {{ b.value }}
+                                            </span>
+                                            <span class="text-muted small ms-1">{{ b.unit }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="text-muted small">{{ b.reference_range }}</span>
+                                        </td>
+                                        <td class="text-end">
+                                            {% if b.flag == 'CRITICAL' %}
+                                                <span class="badge bg-danger text-white px-2 py-1 rounded-pill">CRITICAL</span>
+                                            {% elif b.flag == 'HIGH' %}
+                                                <span class="badge bg-warning text-dark px-2 py-1 rounded-pill">HIGH</span>
+                                            {% elif b.flag == 'LOW' %}
+                                                <span class="badge bg-warning text-dark px-2 py-1 rounded-pill">LOW</span>
+                                            {% else %}
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">NORMAL</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted small">No tabular biomarkers structured.</p>
+                {% endif %}
+            </div>
+
+            <!-- Clinical Diagnostic Interpretation -->
+            <div class="analysis-card mb-4">
+                <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom">
+                    <i class="bi bi-journal-medical text-primary me-2"></i>Clinical Diagnostic Interpretation
+                </h5>
+                <div class="text-dark" style="line-height: 1.7; white-space: pre-line;">
+                    {{ analysis.clinical_interpretation|default('Diagnostic parameters correlate with patient clinical records.') }}
+                </div>
+            </div>
+
+            <!-- Physician Recommendations -->
+            <div class="analysis-card mb-4">
+                <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom">
+                    <i class="bi bi-prescription2 text-success me-2"></i>Actionable Recommendations for Prescribed Physician
+                </h5>
+                <div class="text-dark" style="line-height: 1.7; white-space: pre-line;">
+                    {{ analysis.physician_recommendations|default('Correlate with clinical history and adjust pharmacotherapy as appropriate.') }}
+                </div>
+            </div>
+
+            <!-- Raw OCR Text Accordion -->
+            <div class="accordion mb-4" id="ocrAccordion">
+                <div class="accordion-item border rounded-3">
+                    <h2 class="accordion-header" id="headingOcr">
+                        <button class="accordion-button collapsed fw-semibold text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOcr">
+                            <i class="bi bi-file-earmark-code me-2 text-secondary"></i>View Raw OCR Document Transcription
+                        </button>
+                    </h2>
+                    <div id="collapseOcr" class="accordion-collapse collapse" data-bs-parent="#ocrAccordion">
+                        <div class="accordion-body bg-light">
+                            <pre class="small text-secondary mb-0" style="white-space: pre-wrap; font-family: monospace;">{{ report.ocr_text|default('No raw text recorded.') }}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include "admin_footer.html" %}

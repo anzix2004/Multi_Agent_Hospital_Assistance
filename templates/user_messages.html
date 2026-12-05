@@ -1,0 +1,220 @@
+{% include "user_header.html" %}
+
+<style>
+  .user-inbox-page {
+    background-color: #f8fafc;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  .user-inbox-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #1977cc 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 28px 34px;
+    margin-bottom: 28px;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
+  }
+
+  .user-inbox-card {
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px -2px rgba(25, 119, 204, 0.08);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .doc-inbox-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .conv-item {
+    transition: all 0.2s ease;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid #f1f5f9;
+    background: #ffffff;
+  }
+
+  .conv-item:hover {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  }
+
+  .specialist-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .specialist-card:hover {
+    border-color: #1977cc;
+    box-shadow: 0 6px 18px rgba(25, 119, 204, 0.1);
+    transform: translateY(-3px);
+  }
+</style>
+
+<div class="user-inbox-page">
+  <div class="container-fluid px-lg-5 pt-4">
+
+    <!-- Top Banner -->
+    <div class="user-inbox-banner">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <div class="d-flex align-items-center mb-2">
+            <span class="badge bg-light text-primary me-2 px-3 py-1 rounded-pill shadow-sm">
+              <i class="bi bi-chat-dots-fill me-1"></i>Clinical Tele-Consultation
+            </span>
+            <span class="text-info small fw-semibold">Specialist Physician Direct Chat</span>
+          </div>
+          <h2 class="fw-bold mb-1 text-white">My Doctor Consultations & Messages</h2>
+          <p class="text-light mb-0 opacity-75">
+            Discuss treatment plans, clarify medication questions, share recovery updates, and communicate directly with your credentialed doctors.
+          </p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+          <a href="/user_home" class="btn btn-outline-light btn-sm rounded-pill px-3 py-2 shadow-sm me-2">
+            <i class="bi bi-house me-1"></i>Dashboard
+          </a>
+          <a href="/userview_doctors" class="btn btn-primary btn-sm rounded-pill px-3 py-2 shadow-sm">
+            <i class="bi bi-search me-1"></i>Specialists Directory
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Doctor Conversations -->
+    <div class="user-inbox-card">
+      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+          <h5 class="fw-bold text-dark mb-0">
+            <i class="bi bi-chat-left-text-fill text-primary me-2"></i>Active Doctor Chats
+          </h5>
+          <span class="text-muted small">Specialists you have had consultations with</span>
+        </div>
+        <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill">
+          {{ conversations|length }} Conversation{% if conversations|length != 1 %}s{% endif %}
+        </span>
+      </div>
+
+      {% if conversations %}
+        {% for row in conversations %}
+          <div class="conv-item">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+              <div class="d-flex align-items-center">
+                {% if row.doc_photo %}
+                  <img src="/{{ row.doc_photo }}" alt="Dr. {{ row.first_name }}" class="doc-inbox-avatar me-3"
+                       onerror="this.src='/static/assets/img/doctors/doctors-1.jpg';">
+                {% else %}
+                  <div class="rounded-circle bg-light text-primary d-flex align-items-center justify-content-center me-3" style="width: 56px; height: 56px;">
+                    <i class="bi bi-person-fill fs-3"></i>
+                  </div>
+                {% endif %}
+                <div>
+                  <div class="d-flex align-items-center gap-2">
+                    <h6 class="fw-bold text-dark mb-0">Dr. {{ row.first_name }} {{ row.last_name }}</h6>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle small">{{ row.qualification }}</span>
+                  </div>
+                  <div class="text-muted small mt-1">
+                    <span><i class="bi bi-geo-alt me-1"></i>{{ row.place }}</span>
+                    {% if row.last_message_time %}
+                      <span class="ms-3 text-secondary"><i class="bi bi-clock me-1"></i>{{ row.last_message_time }}</span>
+                    {% endif %}
+                  </div>
+                  <div class="mt-2 text-dark small">
+                    <span class="text-secondary fw-semibold">Last message:</span>
+                    <span class="fst-italic text-muted">"{{ row.last_message|truncate(80) }}"</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center gap-2 align-self-end align-self-md-center">
+                <a href="/send_msg?doctor_id={{ row.doctor_id }}" class="btn btn-primary rounded-pill px-4 py-2 shadow-sm d-flex align-items-center gap-2">
+                  <i class="bi bi-chat-dots-fill"></i>
+                  <span>Open Chat</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="text-center py-5">
+          <div class="rounded-circle bg-light text-primary d-inline-flex p-3 mb-3">
+            <i class="bi bi-chat-square-dots fs-1"></i>
+          </div>
+          <h5 class="fw-bold text-dark mb-1">No Active Consultations Yet</h5>
+          <p class="text-muted small mb-3">You haven't messaged any physicians yet. Pick a specialist below to start a consultation.</p>
+          <a href="/userview_doctors" class="btn btn-outline-primary btn-sm rounded-pill px-4">
+            Browse All Doctors
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Quick Start New Chat with Practicing Specialists -->
+    {% if active_doctors %}
+      <div class="user-inbox-card">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <div>
+            <h5 class="fw-bold text-dark mb-0">
+              <i class="bi bi-hospital text-success me-2"></i>Available Hospital Specialists
+            </h5>
+            <span class="text-muted small">Start a direct consultation with active credentialed doctors</span>
+          </div>
+          <a href="/userview_doctors" class="text-decoration-none small text-primary fw-semibold">
+            View All Doctors <i class="bi bi-arrow-right-short"></i>
+          </a>
+        </div>
+
+        <div class="row g-3">
+          {% for doc in active_doctors %}
+            <div class="col-lg-4 col-md-6">
+              <div class="specialist-card">
+                <div class="d-flex align-items-center mb-3">
+                  {% if doc.doc_photo %}
+                    <img src="/{{ doc.doc_photo }}" alt="Dr. {{ doc.first_name }}" class="doc-inbox-avatar me-3"
+                         onerror="this.src='/static/assets/img/doctors/doctors-1.jpg';">
+                  {% else %}
+                    <div class="rounded-circle bg-light text-primary d-flex align-items-center justify-content-center me-3" style="width: 56px; height: 56px;">
+                      <i class="bi bi-person-fill fs-3"></i>
+                    </div>
+                  {% endif %}
+                  <div>
+                    <h6 class="fw-bold text-dark mb-0">Dr. {{ doc.first_name }} {{ doc.last_name }}</h6>
+                    <span class="badge bg-light text-secondary border small mt-1">{{ doc.qualification }}</span>
+                    <div class="text-muted small mt-1"><i class="bi bi-geo-alt me-1"></i>{{ doc.place }}</div>
+                  </div>
+                </div>
+                <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                  <a href="/userviewconsulting_times?doctor_id={{ doc.doctor_id }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    Times
+                  </a>
+                  <a href="/send_msg?doctor_id={{ doc.doctor_id }}" class="btn btn-sm btn-primary rounded-pill px-3">
+                    <i class="bi bi-chat-dots-fill me-1"></i>Chat Now
+                  </a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+
+{% include "admin_footer.html" %}

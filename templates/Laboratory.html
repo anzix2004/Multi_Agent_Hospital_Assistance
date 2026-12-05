@@ -1,0 +1,104 @@
+{% include "public_header.html" %}
+
+<section class="section light-background py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-md-10">
+        <div class="card shadow-lg border-0 rounded-4 p-4 p-md-5 bg-white">
+          
+          <div class="text-center mb-4">
+            <span class="badge bg-info-subtle text-info px-3 py-2 rounded-pill mb-2">
+              <i class="bi bi-hospital me-1"></i>Diagnostic Center Onboarding
+            </span>
+            <h2 class="fw-bold text-dark">🧪 Laboratory Registration</h2>
+            <p class="text-muted small">
+              Register your diagnostic laboratory facility. Upload your clinical laboratory operating license or accreditation certificate for administrative verification.
+            </p>
+          </div>
+
+          <form action="" method="post" enctype="multipart/form-data">
+            
+            <!-- Facility Credentials -->
+            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+              <i class="bi bi-shield-lock me-2"></i>Portal Account Access
+            </h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Username *</label>
+                <input type="text" id="username" name="username" class="form-control" required placeholder="Choose a username">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Password *</label>
+                <input type="password" id="password" name="password" class="form-control" required placeholder="Create a secure password">
+              </div>
+            </div>
+
+            <!-- Laboratory Facility Details -->
+            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+              <i class="bi bi-building me-2"></i>Laboratory Facility Information
+            </h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Laboratory Name *</label>
+                <input type="text" id="name" name="name" class="form-control" required placeholder="e.g. Apex Diagnostics Lab">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">City / Location *</label>
+                <input type="text" id="place" name="place" class="form-control" required placeholder="e.g. City Center, 5th Avenue">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Official Phone Number *</label>
+                <input type="tel" id="phone" name="phone" class="form-control" required pattern="[0-9]{10}" placeholder="Enter 10-digit contact number">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Official Email Address *</label>
+                <input type="email" id="email" name="email" class="form-control" required placeholder="lab@diagnostics.com">
+              </div>
+            </div>
+
+            <!-- Documents & Verification -->
+            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+              <i class="bi bi-patch-check me-2"></i>Facility Photo & Accreditation Certificate
+            </h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">
+                  <i class="bi bi-image me-1"></i>Facility Photo / Logo *
+                </label>
+                <input type="file" name="image" class="form-control" accept="image/*" required>
+                <div class="form-text small text-muted">Upload exterior or reception photo of the laboratory (JPG, PNG).</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-primary small">
+                  <i class="bi bi-file-earmark-check-fill me-1"></i>Laboratory License / Accreditation Certificate *
+                </label>
+                <input type="file" name="certificate" class="form-control border-primary" accept=".pdf,image/*" required>
+                <div class="form-text small text-muted">
+                  Upload official State Health Department license or ISO/NABL clinical accreditation certificate (PDF or Image) for admin verification.
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid mt-4">
+              <button type="submit" name="submit" class="btn btn-success btn-lg rounded-pill shadow-sm fw-semibold">
+                <i class="bi bi-check2-circle me-2"></i>Register Laboratory
+              </button>
+            </div>
+
+            <div class="text-center mt-3">
+              <span class="text-muted small">Already registered? </span>
+              <a href="/login" class="text-primary small fw-semibold text-decoration-none">Sign in to Lab Portal</a>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include "admin_footer.html" %}

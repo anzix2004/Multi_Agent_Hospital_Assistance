@@ -1,0 +1,220 @@
+{% include "lab_header.html" %}
+
+<style>
+  .lab-home-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0369a1 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 30px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
+  }
+
+  .stat-kpi-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 4px 20px -2px rgba(25, 119, 204, 0.08);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    transition: all 0.25s ease;
+    height: 100%;
+  }
+
+  .stat-kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px -5px rgba(25, 119, 204, 0.15);
+  }
+
+  .kpi-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 16px;
+  }
+</style>
+
+<div class="container-fluid px-lg-5 pt-4 mb-5">
+    <!-- Lab Profile Showcase Banner -->
+    <div class="lab-home-banner">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-light text-primary px-3 py-1 rounded-pill fw-bold">
+                        <i class="bi bi-hospital-fill me-1"></i>Accredited Diagnostic Facility
+                    </span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill">
+                        <i class="bi bi-patch-check-fill me-1"></i>OCR Agent Active
+                    </span>
+                </div>
+                <h2 class="fw-bold mb-1 text-white">{{ lab.name|default('Diagnostic Laboratory') }}</h2>
+                <div class="d-flex flex-wrap gap-3 text-light opacity-85 small mt-2">
+                    <span><i class="bi bi-geo-alt-fill text-warning me-1"></i>{{ lab.place }}</span>
+                    <span><i class="bi bi-telephone-fill text-info me-1"></i>{{ lab.phone }}</span>
+                    <span><i class="bi bi-envelope-fill text-primary me-1"></i>{{ lab.email }}</span>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center text-lg-end mt-3 mt-lg-0">
+                <a href="/lab_view_request" class="btn btn-primary rounded-pill px-4 py-2 shadow-sm">
+                    <i class="bi bi-clipboard2-pulse-fill me-1"></i>Patient Requests & OCR
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 KPI Metrics -->
+    <div class="row g-4 mb-4">
+        <!-- Total Requisitions -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-kpi-card">
+                <div class="kpi-icon" style="background-color: #eff6ff; color: #2563eb;">
+                    <i class="bi bi-inbox-fill"></i>
+                </div>
+                <div class="fs-2 fw-bold text-dark">{{ stats.total_requests }}</div>
+                <div class="text-muted small text-uppercase fw-semibold mt-1">Total Patient Requisitions</div>
+                <div class="mt-2 pt-2 border-top">
+                    <a href="/lab_view_request" class="text-decoration-none small text-primary fw-semibold">
+                        View Requisitions <i class="bi bi-arrow-right-short"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analyzed & Sent to Doctor -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-kpi-card">
+                <div class="kpi-icon" style="background-color: #ecfdf5; color: #10b981;">
+                    <i class="bi bi-send-check-fill"></i>
+                </div>
+                <div class="fs-2 fw-bold text-dark">{{ stats.analyzed_count }}</div>
+                <div class="text-muted small text-uppercase fw-semibold mt-1">Analyzed & Sent to Doctors</div>
+                <div class="mt-2 pt-2 border-top">
+                    <span class="text-success small fw-semibold">
+                        <i class="bi bi-check-circle-fill me-1"></i>OCR Agent Transmitted
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Critical / Urgent Flags -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-kpi-card">
+                <div class="kpi-icon" style="background-color: #fef2f2; color: #ef4444;">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <div class="fs-2 fw-bold text-dark">{{ stats.critical_count }}</div>
+                <div class="text-muted small text-uppercase fw-semibold mt-1">Urgent / Critical Alerts</div>
+                <div class="mt-2 pt-2 border-top">
+                    <span class="text-danger small fw-semibold">
+                        High Priority Findings
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Uploads -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-kpi-card">
+                <div class="kpi-icon" style="background-color: #fffbeb; color: #f59e0b;">
+                    <i class="bi bi-cloud-arrow-up-fill"></i>
+                </div>
+                <div class="fs-2 fw-bold text-dark">{{ stats.pending_uploads }}</div>
+                <div class="text-muted small text-uppercase fw-semibold mt-1">Pending Report Uploads</div>
+                <div class="mt-2 pt-2 border-top">
+                    <a href="/lab_view_request" class="text-decoration-none small text-warning fw-semibold">
+                        Process Pending Tests <i class="bi bi-arrow-right-short"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Diagnostic Requisitions Table -->
+    <div class="stat-kpi-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-clock-history text-primary me-2"></i>Recent Patient Requisitions
+                </h5>
+                <span class="text-muted small">Recent diagnostic tests awaiting or processed by OCR</span>
+            </div>
+            <a href="/lab_view_request" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                View All Requests
+            </a>
+        </div>
+
+        {% if stats.recent_requests %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Patient</th>
+                            <th>Contact</th>
+                            <th>Prescribed Treating Doctor</th>
+                            <th>Date</th>
+                            <th>OCR Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in stats.recent_requests %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ r.first_name }} {{ r.last_name }}</div>
+                                    <span class="badge bg-light text-secondary border small">#PAT-{{ r.user_id }}</span>
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ r.phone }}</small>
+                                </td>
+                                <td>
+                                    {% if r.doc_fname %}
+                                        <div class="fw-semibold text-dark">Dr. {{ r.doc_fname }} {{ r.doc_lname }}</div>
+                                        <small class="text-muted">{{ r.doc_qual }}</small>
+                                    {% else %}
+                                        <span class="badge bg-light text-muted border">Unassigned</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ r.date }}</small>
+                                </td>
+                                <td>
+                                    {% if r.ocr_text or r.ai_analysis %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">
+                                            <i class="bi bi-check2-circle me-1"></i>Analyzed & Sent
+                                        </span>
+                                    {% elif r.file and r.file != 'pending' %}
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 rounded-pill">
+                                            File Uploaded
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-light text-muted border px-2 py-1 rounded-pill">
+                                            Pending Upload
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if r.ocr_text or r.ai_analysis %}
+                                        <a href="/lab_view_analysis/{{ r.request_id }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            <i class="bi bi-eye me-1"></i>View Analysis
+                                        </a>
+                                    {% else %}
+                                        <a href="/lab_add_file?request_id={{ r.request_id }}" class="btn btn-sm btn-primary rounded-pill px-3">
+                                            <i class="bi bi-cloud-arrow-up-fill me-1"></i>Upload & OCR
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-4 mb-0">No patient requests on file.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% include "admin_footer.html" %}

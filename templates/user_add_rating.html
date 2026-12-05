@@ -1,0 +1,59 @@
+{% include "user_header.html" %}
+
+<div class="container mt-5">
+    <div class="card shadow-lg p-4 rounded">
+        <h2 class="text-center text-primary">Rate Your Doctor</h2>
+        <p class="text-center">How was your experience with Dr. {{ doctor_name }}?</p>
+
+        <form action="" method="post" class="mt-4">
+            <input type="hidden" name="doctor_id" value="{{ doctor_id }}">
+            <input type="hidden" name="user_id" value="{{ user_id }}">
+
+            <!-- Star Rating System -->
+            <div class="text-center mb-3">
+                <span class="star" data-value="1">&#9733;</span>
+                <span class="star" data-value="2">&#9733;</span>
+                <span class="star" data-value="3">&#9733;</span>
+                <span class="star" data-value="4">&#9733;</span>
+                <span class="star" data-value="5">&#9733;</span>
+                <input type="hidden" id="rating" name="rating" value="0">
+            </div>
+
+            <!-- Review Text Area -->
+            <div class="form-group">
+                <label for="review">Write a Review:</label>
+                <textarea id="review" name="review" class="form-control" rows="4" placeholder="Share your experience..." required></textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="text-center mt-3">
+                <button type="submit" class="btn btn-success" name="submit">
+                    <i class="fas fa-paper-plane"></i> Submit Review
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- JavaScript for Star Rating -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const stars = document.querySelectorAll(".star");
+        const ratingInput = document.getElementById("rating");
+
+        stars.forEach(star => {
+            star.addEventListener("click", function () {
+                let value = this.getAttribute("data-value");
+                ratingInput.value = value;
+
+                // Highlight selected stars
+                stars.forEach(s => s.style.color = "#ccc");
+                for (let i = 0; i < value; i++) {
+                    stars[i].style.color = "#f39c12";
+                }
+            });
+        });
+    });
+</script>
+
+{% include "admin_footer.html" %}

@@ -1,0 +1,103 @@
+{% include "user_header.html" %}
+
+<div class="container mt-5">
+    <div class="card shadow-lg p-4 rounded">
+        <h2 class="text-center text-primary">My Bookings</h2>
+        
+        {% if data['view_booking'] %}
+            <table class="table table-bordered table-hover mt-4">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>Sl No.</th>
+                        <th>Doctor Name</th>
+                        <th>Booking ID</th>
+                        <th>Booking Date</th>
+                        <th>Time Slot</th>
+                        <th>Status</th>
+                        <th>Actions</th> <!-- New Column for Payment, Chat & Rating -->
+                    </tr>
+                </thead>
+                <tbody class="text-center">
+                    {% for row in data['view_booking'] %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>Dr. {{ row['first_name'] }}</td>
+                            <td><span class="badge bg-info text-dark">{{ row['booking_id'] }}</span></td>
+                            <td>{{ row['book_date'] }}</td>
+                            <td>{{ row['time'] }}</td>
+                            <td>
+                                {% if row['status'] == 'Accepted' %}
+                                    <span class="badge bg-success">Accepted</span>
+                                {% elif row['status'] == 'pending' %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% elif row['status'] == 'Paid' %}
+                                    <span class="badge bg-info text-dark">Paid</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <!-- Payment Button (Only if Accepted) -->
+                                {% if row['status'] == 'Accepted' %}
+                                    <a href="{{ url_for('api.make_payment', booking_id=row['booking_id'], amount=row['amount']) }}" 
+                                       class="btn btn-success btn-sm">
+                                        <i class="fas fa-credit-card"></i> Pay
+                                    </a>
+                                {% endif %}
+                                
+                                <!-- Chat Button (Always Available) -->
+                                <a href="{{ url_for('api.send_msg', doctor_id=row['doctor_id']) }}" 
+                                   class="btn btn-primary btn-sm">
+                                    <i class="fas fa-comments"></i> Chat
+                                </a>
+                               <!-- Cancel Button (Only if booking is not already cancelled) -->
+{% if row['status'] == 'pending' %}
+<button onclick="confirmCancel({{ row['booking_id'] }})" 
+        class="btn btn-danger btn-sm">
+    <i class="fas fa-times-circle"></i> Cancel
+</button>
+{% endif %}
+
+
+                                <!-- Rating Button (Available after Payment) -->
+                                {% if row['status'] == 'Paid' %}
+                                    <a href="{{ url_for('api.user_addrating', doctor_id=row['doctor_id']) }}" 
+                                       class="btn btn-warning btn-sm">
+                                        <i class="fas fa-star"></i> Rate
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="alert alert-info text-center">
+                <h4>📅 No Bookings Found</h4>
+                <p>You have not booked any appointments yet.</p>
+            </div>
+        {% endif %}
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('api.user_home') }}" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmCancel(bookingId) {
+        if (confirm("Are you sure you want to cancel this booking? This action cannot be undone.")) {
+            fetch(`/cancel_booking/${bookingId}`, { method: 'POST' })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                }
+            });
+        }
+    }
+    </script>
+    
+
+{% include "admin_footer.html" %}

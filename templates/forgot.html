@@ -1,0 +1,62 @@
+{% include 'public_header.html' %}
+
+<section id="hero" class="hero section light-background" style="min-height: 80vh; display: flex; align-items: center;">
+    <img src="/static/assets/img/hero-bg.jpg" alt="" data-aos="fade-in">
+
+    <div class="container position-relative">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow border-0 rounded-4 p-4" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+                    
+                    <div class="text-center mb-3">
+                        <div class="d-inline-flex align-items-center justify-content-center p-3 bg-primary bg-opacity-10 text-primary rounded-circle mb-2">
+                            <i class="bi bi-key-fill fs-1"></i>
+                        </div>
+                        <h3 class="fw-bold text-dark mb-1">Forgot Password</h3>
+                        <p class="text-muted small">
+                            Enter your registered email address and new password. We will send an OTP to confirm the change.
+                        </p>
+                    </div>
+
+                    {% if error %}
+                        <div class="alert alert-danger py-2 small rounded-3 mb-3">
+                            <i class="bi bi-exclamation-circle-fill me-1"></i> {{ error }}
+                        </div>
+                    {% endif %}
+
+                    <form method="POST" action="/forgot">
+                        <div class="mb-3">
+                            <label for="uname" class="form-label small fw-semibold text-dark">Registered Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                                <input type="email" name="uname" id="uname" class="form-control" placeholder="name@example.com" required autofocus>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label small fw-semibold text-dark">New Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                                <input type="password" name="password" id="password" class="form-control" placeholder="Enter new password" required>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" name="submit" value="submit" class="btn btn-primary btn-lg rounded-pill fw-semibold">
+                                <i class="bi bi-send-check me-1"></i> Send OTP &amp; Reset
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4 pt-2 border-top">
+                        <a href="/login" class="text-muted small text-decoration-none">
+                            <i class="bi bi-arrow-left me-1"></i> Back to Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'public_footer.html' %}

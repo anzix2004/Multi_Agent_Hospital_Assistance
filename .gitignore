@@ -218,3 +218,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project local & sensitive files
+ai_config.json
+PIL/
+scratch/
+view_doctor
+*.rar
+.vscode/
+temp_*.html
+

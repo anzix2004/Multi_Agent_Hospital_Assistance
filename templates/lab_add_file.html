@@ -1,0 +1,122 @@
+{% include "lab_header.html" %}
+
+<style>
+  .upload-card {
+    max-width: 780px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px -5px rgba(25, 119, 204, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    padding: 34px;
+  }
+  .info-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 24px;
+  }
+</style>
+
+<div class="container my-5">
+    <div class="upload-card">
+        <!-- Title & Subtitle -->
+        <div class="text-center mb-4">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill mb-2">
+                <i class="bi bi-cpu-fill me-1"></i>Multi-Agent Laboratory OCR
+            </span>
+            <h3 class="fw-bold text-dark mb-1">Upload Lab Report & Run OCR Analysis</h3>
+            <p class="text-muted small mb-0">
+                The OCR Agent will extract text and medical biomarkers from the report, evaluate pathological flags, and automatically dispatch findings to the prescribed doctor.
+            </p>
+        </div>
+
+        <!-- Patient Context Box -->
+        <div class="info-box">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div>
+                    <span class="badge bg-light text-secondary border small mb-1">Requisition #REQ-{{ request_id }}</span>
+                    <h5 class="fw-bold text-dark mb-0">{{ req_data.first_name }} {{ req_data.last_name }}</h5>
+                    <div class="text-muted small">
+                        <i class="bi bi-telephone me-1"></i>{{ req_data.phone }} &bull; {{ req_data.place }}
+                    </div>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-info-subtle text-info border border-info-subtle px-3 py-1 rounded-pill">
+                        Patient ID: #PAT-{{ req_data.user_id }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <form action="" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="request_id" value="{{ request_id }}">
+
+            <!-- Prescribed Doctor Selector -->
+            <div class="mb-4">
+                <label for="doctor_id" class="form-label fw-bold text-dark">
+                    <i class="bi bi-person-badge-fill text-primary me-1"></i>Prescribed Treating Doctor:
+                </label>
+                <select name="doctor_id" id="doctor_id" class="form-select" required>
+                    <option value="" disabled>-- Select Prescribing Doctor --</option>
+                    {% for doc in doctors %}
+                        <option value="{{ doc.doctor_id }}" 
+                                {% if doc.doctor_id == suggested_doc_id %}selected{% endif %}>
+                            Dr. {{ doc.first_name }} {{ doc.last_name }} &bull; {{ doc.qualification }} &bull; {{ doc.place }}
+                            {% if doc.doctor_id == suggested_doc_id %} (Patient's Consulting Doctor){% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+                <div class="form-text small text-muted">
+                    {% if suggested_doc %}
+                        <i class="bi bi-info-circle text-primary me-1"></i>Auto-detected Dr. {{ suggested_doc.first_name }} {{ suggested_doc.last_name }} based on patient's consultation and prescription history.
+                    {% else %}
+                        Select the physician who will receive the analyzed report.
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- File Upload -->
+            <div class="mb-4">
+                <label for="file" class="form-label fw-bold text-dark">
+                    <i class="bi bi-file-earmark-arrow-up text-primary me-1"></i>Lab Report Document / Image:
+                </label>
+                <input type="file" id="file" name="file" class="form-control" accept=".png,.jpg,.jpeg,.webp,.pdf" required>
+                <div class="form-text small text-muted">
+                    Supported formats: PDF documents, PNG, JPG, JPEG, WEBP scanned reports.
+                </div>
+            </div>
+
+            <!-- Automated OCR Toggle -->
+            <div class="card bg-light border-0 p-3 mb-4 rounded-3">
+                <div class="form-check form-switch d-flex align-items-center gap-2">
+                    <input class="form-check-input fs-5" type="checkbox" name="run_ocr_agent" id="run_ocr_agent" value="1" checked>
+                    <label class="form-check-label fw-semibold text-dark mb-0" for="run_ocr_agent">
+                        Execute OCR Agent & Auto-Dispatch Clinical Findings to Prescribed Doctor
+                    </label>
+                </div>
+                <div class="small text-muted ps-4 pt-1">
+                    Extracts medical biomarkers, identifies high/low flags, runs clinical diagnostics, and immediately transmits a priority report notice to the doctor.
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid gap-2">
+                <button type="submit" name="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm">
+                    <i class="bi bi-cloud-arrow-up-fill me-2"></i>Upload Report & Execute Analysis
+                </button>
+            </div>
+        </form>
+
+        <!-- Back Button -->
+        <div class="text-center mt-3 pt-2">
+            <a href="/lab_view_request" class="text-decoration-none text-muted small">
+                <i class="bi bi-arrow-left me-1"></i>Back to All Requests
+            </a>
+        </div>
+    </div>
+</div>
+
+{% include "admin_footer.html" %}

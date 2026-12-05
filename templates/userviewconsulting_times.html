@@ -1,0 +1,38 @@
+{% include "user_header.html" %}
+    <center><h1>&emsp;View Consulting Times</h1></center>
+
+    
+    <table class="table">
+        <thead class="table-success">
+            <tr>
+                <th>Sl No.</th>
+                <th>Day</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Date Time</th>
+               
+            </tr>
+        </thead>
+    
+        {% if data['view'] %}
+            {% for row in data['view'] %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ row['day'] }}</td>
+                    <td>{{ row['start_time'] }}</td>
+                    <td>{{ row['end_time'] }}</td>
+                    <td>{{ row['date_time'] }}</td>
+                    
+                    <td><a href="/booking_time?consulting_id={{row['consulting_id']}}" class="btn btn-primary btn-sm">Make Appointments</a></td>
+                </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="10">No doctors found.</td>
+            </tr>
+        {% endif %}
+    </table>
+    
+
+{% include "admin_footer.html" %}
+

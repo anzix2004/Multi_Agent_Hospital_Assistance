@@ -1,0 +1,41 @@
+{% include "doctor_header.html" %}
+    <h1>&emsp;View booking</h1>
+    <table class="table">
+        <thead class="table-success">
+        <tr>
+            <th>Sl No.</th>
+            <th>Date_time</th>
+            <th>book_date</th>
+            <th>Status</th>
+            <th>First_name</th>
+            <th>Last_name</th>
+            <th>Email</th>
+            <th>Place</th>
+            
+        </tr>
+    </thead>
+
+        {% for row in data['view_booking'] %}
+
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ row['date_time']}}</td>
+            <td>{{ row['book_date']}}</td>
+            <td>{{ row['status']}}</td>
+            <td>{{ row['first_name']}}</td>
+            <td>{{ row['last_name']}}</td>
+            <td>{{ row['email']}}</td>
+            <td>{{ row['place']}}</td>
+            {% if row['status']=='pending' %}
+            <td><a href="?action=accept&id={{ row['user_id'] }}&booking_id={{ row['booking_id'] }}">Accept</a>
+            <a href="?action=reject&id={{ row['user_id'] }}&booking_id={{ row['booking_id'] }}">Reject</a></td>
+            {% endif %}
+        </tr>
+
+        {% endfor %}
+    </table>
+    <br> <br>
+    <br>
+
+
+{% include "doctor_footer.html" %}

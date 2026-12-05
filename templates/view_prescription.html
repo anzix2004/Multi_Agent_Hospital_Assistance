@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Prescription - {{ patient['first_name'] }} {{ patient['last_name'] }}</title>
+    <!-- Bootstrap CSS -->
+    <link href="/static/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            padding: 30px 15px;
+        }
+
+        .prescription-container {
+            max-width: 820px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 40px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .clinic-header {
+            border-bottom: 3px solid #2563eb;
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .clinic-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1e3a8a;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: -0.01em;
+        }
+
+        .clinic-tagline {
+            font-size: 0.82rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .patient-info-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+        }
+
+        .rx-symbol {
+            font-family: 'Times New Roman', serif;
+            font-size: 2.4rem;
+            font-weight: bold;
+            color: #2563eb;
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+
+        .table-medicines th {
+            background-color: #f1f5f9;
+            color: #334155;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .doctor-signature-block {
+            margin-top: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+        }
+
+        .sig-line {
+            width: 220px;
+            border-bottom: 1px solid #64748b;
+            margin-bottom: 6px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .prescription-container {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="prescription-container">
+        <!-- Print / Back Controls (Hidden in print mode) -->
+        <div class="no-print d-flex justify-content-between align-items-center mb-4">
+            <a href="/user_prescriptions" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left"></i> Back to Prescriptions
+            </a>
+            <div class="d-flex gap-2">
+                <button onclick="window.print()" class="btn btn-primary btn-sm rounded-pill px-4">
+                    <i class="bi bi-printer me-1"></i> Print Prescription
+                </button>
+            </div>
+        </div>
+
+        <!-- Clinic & Doctor Header -->
+        <div class="clinic-header">
+            <div>
+                <h1 class="clinic-name">BRAIN GENIE MEDICAL CLINIC</h1>
+                <div class="clinic-tagline">Multi-Agent Hospital Assistance &bull; Clinical Healthcare Center</div>
+                <div class="small text-muted mt-1"><i class="bi bi-geo-alt"></i> Healthcare Ave, Medical District &bull; Tel: +1 (800) 555-0199</div>
+            </div>
+            <div class="text-md-end">
+                <h5 class="fw-bold text-primary mb-0">Dr. {{ doctor['first_name'] }} {{ doctor['last_name'] }}</h5>
+                <div class="small fw-semibold text-secondary">{{ doctor['qualification'] }}</div>
+                <div class="small text-muted"><i class="bi bi-envelope"></i> {{ doctor['email'] }}</div>
+                <div class="small text-muted"><i class="bi bi-telephone"></i> {{ doctor['phone'] }}</div>
+            </div>
+        </div>
+
+        <!-- Patient Demographics & Date -->
+        <div class="patient-info-box">
+            <div class="row g-2">
+                <div class="col-6 col-md-3">
+                    <span class="text-muted small">Patient Name:</span>
+                    <div class="fw-bold text-dark">{{ patient['first_name'] }} {{ patient['last_name'] }}</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <span class="text-muted small">Phone / Contact:</span>
+                    <div class="fw-bold text-dark">{{ patient['phone'] }}</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <span class="text-muted small">Date Prescribed:</span>
+                    <div class="fw-bold text-dark">{{ presc['created_at'].strftime('%B %d, %Y') if presc['created_at'] else 'Recent' }}</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <span class="text-muted small">Prescription ID:</span>
+                    <div class="fw-bold text-primary">#RX-{{ presc['prescription_id'] }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clinical Diagnosis -->
+        <div class="mb-4">
+            <h6 class="text-uppercase fw-bold text-secondary small mb-1">Clinical Diagnosis &amp; Evaluation</h6>
+            <div class="p-3 bg-light rounded border-start border-4 border-primary">
+                <h5 class="fw-bold text-dark mb-1">{{ presc['diagnosis'] }}</h5>
+                {% if report %}
+                    <small class="text-muted">Chief Complaint during Intake: {{ report['chief_complaint'] }}</small>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Rx Prescription Content -->
+        <div class="rx-symbol">℞</div>
+
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered table-medicines align-middle">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">#</th>
+                        <th>Medicine &amp; Strength</th>
+                        <th>Dosage</th>
+                        <th>Frequency / Timing</th>
+                        <th>Duration</th>
+                        <th>Instructions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for med in med_list %}
+                    <tr>
+                        <td class="fw-bold text-muted">{{ loop.index }}</td>
+                        <td>
+                            <strong class="text-primary fs-6">{{ med['name'] }}</strong>
+                        </td>
+                        <td>{{ med['dosage'] }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ med['frequency'] }}</span></td>
+                        <td>{{ med['duration'] }}</td>
+                        <td><small class="text-muted">{{ med['instructions'] }}</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Doctor's Advice & Instructions -->
+        {% if presc['advice_notes'] %}
+        <div class="mb-4">
+            <h6 class="text-uppercase fw-bold text-secondary small mb-1">Doctor's Advice &amp; Lifestyle Instructions</h6>
+            <div class="p-3 bg-light rounded border">
+                <p class="mb-0 text-dark small" style="white-space: pre-line;">{{ presc['advice_notes'] }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Signature & Footer -->
+        <div class="doctor-signature-block">
+            <div class="small text-muted">
+                <div>&bull; Take medicines strictly as directed by the doctor.</div>
+                <div>&bull; Report immediately if adverse drug reactions occur.</div>
+                <div>&bull; Multi-Agent Hospital Assistant &bull; System Verified</div>
+            </div>
+            <div class="text-end">
+                <div class="sig-line"></div>
+                <div class="fw-bold text-dark">Dr. {{ doctor['first_name'] }} {{ doctor['last_name'] }}</div>
+                <div class="small text-muted">{{ doctor['qualification'] }}</div>
+                <div class="small text-muted">Authorized Medical Practitioner</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

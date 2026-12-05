@@ -1,0 +1,166 @@
+{% include 'public_header.html'%}
+
+<section id="user-reg" class="section light-background py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-md-10">
+        <div class="card shadow-lg border-0 rounded-4 p-4 p-md-5 bg-white">
+          
+          <div class="text-center mb-4">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-2">
+              <i class="bi bi-person-plus-fill me-1"></i>Patient Onboarding
+            </span>
+            <h2 class="fw-bold text-dark">User Registration</h2>
+            <p class="text-muted small">
+              Register your patient account to access clinical health evaluations, consult verified doctors, and receive laboratory diagnostic reports.
+            </p>
+          </div>
+
+          <!-- Flash messages -->
+          {% with messages = get_flashed_messages() %}
+            {% if messages %}
+              {% for message in messages %}
+                <div class="alert alert-info py-2 small rounded-3 mb-3 d-flex align-items-center">
+                  <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                  <div>{{ message }}</div>
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+
+          <form method="post" enctype="multipart/form-data">
+            
+            <!-- Account Credentials -->
+            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+              <i class="bi bi-shield-lock me-2"></i>Account Access
+            </h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Username *</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-person"></i></span>
+                  <input type="text" name="uname" class="form-control border-start-0" required placeholder="Choose a username">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Password *</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-key"></i></span>
+                  <input type="password" name="psw" class="form-control border-start-0" required placeholder="Create a secure password">
+                </div>
+              </div>
+            </div>
+
+            <!-- Personal Information -->
+            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+              <i class="bi bi-person-vcard me-2"></i>Personal & Contact Details
+            </h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">First Name *</label>
+                <input type="text" name="fname" class="form-control" required placeholder="Patient's first name">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Last Name *</label>
+                <input type="text" name="lname" class="form-control" required placeholder="Patient's last name">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Email Address *</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope"></i></span>
+                  <input type="email" name="email" class="form-control border-start-0" required placeholder="patient@example.com">
+                </div>
+                <div class="form-text small text-muted">A 6-digit confirmation OTP will be sent to this email.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Phone Number (10 digits) *</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-telephone"></i></span>
+                  <input type="tel" name="phone" pattern="[0-9]{10}" class="form-control border-start-0" required placeholder="e.g. 9876543210">
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">House / Residence Name *</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-house-door"></i></span>
+                  <input type="text" name="hname" class="form-control border-start-0" required placeholder="e.g. Green Villa, Apt 4B">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">City / Place *</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-geo-alt"></i></span>
+                  <input type="text" name="place" class="form-control border-start-0" required placeholder="e.g. New York">
+                </div>
+              </div>
+            </div>
+
+            <!-- Profile Image -->
+            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+              <i class="bi bi-camera me-2"></i>Profile Identification
+            </h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-12">
+                <label class="form-label fw-semibold text-secondary small">
+                  <i class="bi bi-person-bounding-box me-1"></i>Profile Photo *
+                </label>
+                <input type="file" name="image" id="userPhotoInput" class="form-control" accept="image/*" required onchange="previewUserPhoto(event)">
+                <div class="form-text small text-muted">Upload a clear personal photo (JPG, PNG). This allows doctors and labs to confirm your patient identity.</div>
+                
+                <!-- Live Preview Container -->
+                <div id="photoPreviewWrap" class="mt-3 d-none align-items-center gap-3 p-3 border rounded-3 bg-light">
+                  <img id="photoPreview" src="" alt="Preview" class="rounded-circle shadow-sm" style="width: 60px; height: 60px; object-fit: cover;">
+                  <div>
+                    <span class="fw-semibold text-dark small d-block" id="photoFileName">filename.jpg</span>
+                    <span class="badge bg-success-subtle text-success small"><i class="bi bi-check-circle me-1"></i>Photo ready</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="d-grid mt-4">
+              <button type="submit" name="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm fw-semibold">
+                <i class="bi bi-person-check-fill me-2"></i>Register Patient Account
+              </button>
+            </div>
+
+            <div class="text-center mt-3">
+              <span class="text-muted small">Already have an account? </span>
+              <a href="/login" class="text-primary small fw-semibold text-decoration-none">Sign in here</a>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+function previewUserPhoto(event) {
+  const input = event.target;
+  const wrap = document.getElementById('photoPreviewWrap');
+  const img = document.getElementById('photoPreview');
+  const nameLabel = document.getElementById('photoFileName');
+  
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      img.src = e.target.result;
+      nameLabel.textContent = input.files[0].name;
+      wrap.classList.remove('d-none');
+      wrap.classList.add('d-flex');
+    };
+    reader.readAsDataURL(input.files[0]);
+  } else {
+    wrap.classList.remove('d-flex');
+    wrap.classList.add('d-none');
+  }
+}
+</script>
+
+{% include 'public_footer.html'%}

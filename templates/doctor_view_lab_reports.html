@@ -1,0 +1,164 @@
+{% include "doctor_header.html" %}
+
+<style>
+  .doc-lab-card {
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px -2px rgba(25, 119, 204, 0.08);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .patient-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+  }
+</style>
+
+<div class="container-fluid px-lg-5 my-4">
+    <!-- Top Banner -->
+    <div class="p-4 mb-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0369a1 100%); color: #ffffff;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <span class="badge bg-light text-primary px-3 py-1 rounded-pill mb-2">
+                    <i class="bi bi-hospital me-1"></i>Clinical Laboratory Integration
+                </span>
+                <h2 class="fw-bold mb-1 text-white">Laboratory Diagnostic Reports & OCR Analysis</h2>
+                <p class="mb-0 text-light opacity-75 small">
+                    Review patient lab test documents, OCR-extracted biomarker tables, automated pathological flags, and AI clinical interpretations dispatched by partner laboratories.
+                </p>
+            </div>
+            <div>
+                <a href="/doctor" class="btn btn-outline-light btn-sm rounded-pill px-3 py-2">
+                    <i class="bi bi-house me-1"></i>Doctor Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Table Card -->
+    <div class="doc-lab-card">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div>
+                <h5 class="fw-bold text-dark mb-0">
+                    <i class="bi bi-file-earmark-medical-fill text-primary me-2"></i>Received Diagnostic Lab Reports
+                </h5>
+                <span class="text-muted small">Pathology and diagnostic reports routed to your care team</span>
+            </div>
+            <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill">
+                {{ lab_reports|length }} Report{% if lab_reports|length != 1 %}s{% endif %}
+            </span>
+        </div>
+
+        {% if lab_reports %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Patient</th>
+                            <th>Diagnostic Facility</th>
+                            <th>Acuity Status</th>
+                            <th>Clinical Summary / Biomarkers</th>
+                            <th>Date Dispatched</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in lab_reports %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+
+                                <!-- Patient -->
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if r.user_photo %}
+                                            <img src="/{{ r.user_photo }}" alt="{{ r.first_name }}" class="patient-thumb me-2"
+                                                 onerror="this.src='/static/assets/img/testimonials/testimonials-1.jpg';">
+                                        {% else %}
+                                            <div class="rounded-circle bg-light text-primary d-flex align-items-center justify-content-center me-2" style="width: 44px; height: 44px;">
+                                                <i class="bi bi-person-fill fs-5"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <div class="fw-bold text-dark">{{ r.first_name }} {{ r.last_name }}</div>
+                                            <span class="badge bg-light text-secondary border small">#PAT-{{ r.user_id }}</span>
+                                            <span class="text-muted small ms-1"><i class="bi bi-telephone me-1"></i>{{ r.phone }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Lab Facility -->
+                                <td>
+                                    <div class="fw-semibold text-dark">{{ r.lab_name }}</div>
+                                    <small class="text-muted">{{ r.lab_place }}</small>
+                                </td>
+
+                                <!-- Acuity -->
+                                <td>
+                                    {% if r.critical_alert == 'Critical' %}
+                                        <span class="badge bg-danger text-white px-3 py-1 rounded-pill">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i>CRITICAL
+                                        </span>
+                                    {% elif r.critical_alert in ['Urgent', 'Abnormal'] %}
+                                        <span class="badge bg-warning text-dark px-3 py-1 rounded-pill">
+                                            <i class="bi bi-exclamation-circle-fill me-1"></i>{{ r.critical_alert|upper }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill">
+                                            <i class="bi bi-check-circle-fill me-1"></i>NORMAL
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Clinical Summary -->
+                                <td style="max-width: 320px;">
+                                    <div class="text-dark small text-truncate">
+                                        {{ r.analysis_summary|default('Diagnostic report processed by OCR.') }}
+                                    </div>
+                                    {% if r.ocr_text %}
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle small mt-1">
+                                            <i class="bi bi-cpu me-1"></i>OCR Analyzed
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Date -->
+                                <td>
+                                    <small class="text-muted">{{ r.sent_to_doctor_at|default(r.date) }}</small>
+                                </td>
+
+                                <!-- Actions -->
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <a href="/doctor_review_lab_report/{{ r.request_id }}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm">
+                                            <i class="bi bi-file-earmark-medical me-1"></i>Review Findings
+                                        </a>
+                                        {% if r.user_login_id %}
+                                            <a href="/view_chat/{{ r.user_login_id }}" class="btn btn-sm btn-outline-info rounded-pill px-2" title="Chat with Patient">
+                                                <i class="bi bi-chat-dots-fill"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <div class="rounded-circle bg-light text-primary d-inline-flex p-3 mb-3">
+                    <i class="bi bi-clipboard2-check fs-1"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-1">No Diagnostic Lab Reports Assigned Yet</h5>
+                <p class="text-muted small">When partner laboratories upload test reports for your patients and run OCR analysis, they will appear here automatically.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% include "admin_footer.html" %}

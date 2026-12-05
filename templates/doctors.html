@@ -1,0 +1,129 @@
+{% include 'public_header.html'%}
+
+<section id="doctor-reg" class="section light-background py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-md-10">
+        <div class="card shadow-lg border-0 rounded-4 p-4 p-md-5 bg-white">
+          
+          <div class="text-center mb-4">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-2">
+              <i class="bi bi-person-badge me-1"></i>Physician Onboarding
+            </span>
+            <h2 class="fw-bold text-dark">Doctor Registration</h2>
+            <p class="text-muted small">
+              Register as an attending physician. Please provide your credential details and upload your medical council registration license for administrative verification.
+            </p>
+          </div>
+
+          <form method="post" enctype="multipart/form-data">
+            
+            <!-- Account Credentials -->
+            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+              <i class="bi bi-shield-lock me-2"></i>Account Access
+            </h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Username *</label>
+                <input type="text" name="uname" class="form-control" required placeholder="Choose a username">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Password *</label>
+                <input type="password" name="psw" class="form-control" required placeholder="Create a secure password">
+              </div>
+            </div>
+
+            <!-- Personal Information -->
+            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+              <i class="bi bi-person me-2"></i>Personal & Contact Details
+            </h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">First Name *</label>
+                <input type="text" name="fname" class="form-control" required placeholder="Doctor's first name">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Last Name *</label>
+                <input type="text" name="lname" class="form-control" required placeholder="Doctor's last name">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Email Address *</label>
+                <input type="email" name="email" class="form-control" required placeholder="doctor@hospital.com">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Phone Number (10 digits) *</label>
+                <input type="tel" name="phone" pattern="[0-9]{10}" class="form-control" required placeholder="e.g. 9876543210">
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label fw-semibold text-secondary small">Clinic / Residence Name *</label>
+                <input type="text" name="hname" class="form-control" required placeholder="e.g. Green Valley Clinic">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold text-secondary small">City / Place *</label>
+                <input type="text" name="place" class="form-control" required placeholder="e.g. New York">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold text-secondary small">Landmark *</label>
+                <input type="text" name="lmark" class="form-control" required placeholder="e.g. Near Central Metro">
+              </div>
+            </div>
+
+            <!-- Credentials & Documents -->
+            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+              <i class="bi bi-award me-2"></i>Medical Qualification & License Verification
+            </h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-12">
+                <label class="form-label fw-semibold text-secondary small">Primary Qualification *</label>
+                <select name="qualification" id="qualification" class="form-select" required>
+                  <option value="MD" selected>Doctor of Medicine (MD)</option>
+                  <option value="MBBS">MBBS (Bachelor of Medicine & Surgery)</option>
+                  <option value="MS">MS (Master of Surgery)</option>
+                  <option value="DM / MCh">DM / MCh (Super Specialty)</option>
+                  <option value="DNB">DNB (Diplomate of National Board)</option>
+                  <option value="BPT">BPT (Physiotherapy)</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">
+                  <i class="bi bi-camera me-1"></i>Doctor Profile Photo *
+                </label>
+                <input type="file" name="image" class="form-control" accept="image/*" required>
+                <div class="form-text small text-muted">Upload a clear professional headshot (JPG, PNG).</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-primary small">
+                  <i class="bi bi-file-earmark-medical-fill me-1"></i>Medical License / Degree Certificate *
+                </label>
+                <input type="file" name="certificate" class="form-control border-primary" accept=".pdf,image/*" required>
+                <div class="form-text small text-muted">
+                  Upload official State/National Medical Council License or Degree Certificate (PDF or Image) for admin verification.
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="d-grid mt-4">
+              <button type="submit" name="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm fw-semibold">
+                <i class="bi bi-person-check-fill me-2"></i>Submit for Verification
+              </button>
+            </div>
+
+            <div class="text-center mt-3">
+              <span class="text-muted small">Already approved? </span>
+              <a href="/login" class="text-primary small fw-semibold text-decoration-none">Sign in here</a>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include 'public_footer.html'%}

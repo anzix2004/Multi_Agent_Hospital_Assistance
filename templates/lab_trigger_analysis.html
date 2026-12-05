@@ -1,0 +1,68 @@
+{% include "lab_header.html" %}
+
+<style>
+  .analysis-trigger-card {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px -5px rgba(25, 119, 204, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    padding: 34px;
+  }
+</style>
+
+<div class="container my-5">
+    <div class="analysis-trigger-card">
+        <div class="text-center mb-4">
+            <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-1 rounded-pill mb-2">
+                <i class="bi bi-cpu-fill me-1"></i>OCR Agent Analysis
+            </span>
+            <h3 class="fw-bold text-dark mb-1">Run OCR Agent & Dispatch to Doctor</h3>
+            <p class="text-muted small mb-0">
+                Process the uploaded lab document through our multi-agent diagnostic engine and transmit structured findings to the treating physician.
+            </p>
+        </div>
+
+        <div class="p-3 bg-light rounded-3 mb-4 border">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="fw-bold text-dark">{{ req_data.first_name }} {{ req_data.last_name }} (#PAT-{{ req_data.user_id }})</div>
+                    <div class="small text-muted">File: <a href="/{{ req_data.file }}" target="_blank" class="fw-semibold">{{ req_data.file }}</a></div>
+                </div>
+                <a href="/{{ req_data.file }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">
+                    <i class="bi bi-eye me-1"></i>View Document
+                </a>
+            </div>
+        </div>
+
+        <form method="post">
+            <div class="mb-4">
+                <label for="doctor_id" class="form-label fw-bold text-dark">
+                    <i class="bi bi-person-badge-fill text-primary me-1"></i>Target Prescribed Doctor:
+                </label>
+                <select name="doctor_id" id="doctor_id" class="form-select" required>
+                    {% for doc in doctors %}
+                        <option value="{{ doc.doctor_id }}" {% if doc.doctor_id == curr_doc_id %}selected{% endif %}>
+                            Dr. {{ doc.first_name }} {{ doc.last_name }} &bull; {{ doc.qualification }} &bull; {{ doc.place }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm">
+                    <i class="bi bi-lightning-charge-fill me-2"></i>Execute OCR Agent & Send to Doctor
+                </button>
+            </div>
+        </form>
+
+        <div class="text-center mt-3 pt-2">
+            <a href="/lab_view_request" class="text-decoration-none text-muted small">
+                <i class="bi bi-arrow-left me-1"></i>Back to Requests
+            </a>
+        </div>
+    </div>
+</div>
+
+{% include "admin_footer.html" %}

@@ -1,0 +1,617 @@
+{% include 'doctor_header.html' %}
+
+<style>
+    /* Clinical Assessment & Prescription Review Styling */
+    :root {
+        --rx-primary: #1e40af;
+        --rx-primary-light: #eff6ff;
+        --rx-success: #059669;
+        --rx-success-light: #ecfdf5;
+        --rx-danger: #dc2626;
+        --rx-danger-light: #fef2f2;
+        --rx-warning: #d97706;
+        --rx-slate: #1e293b;
+        --rx-muted: #64748b;
+        --rx-border: #e2e8f0;
+    }
+
+    body {
+        background-color: #f8fafc;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    .rx-page-header {
+        background: #ffffff;
+        border-bottom: 1px solid var(--rx-border);
+        padding: 1.25rem 0;
+        margin-bottom: 1.75rem;
+    }
+
+    .rx-card {
+        background: #ffffff;
+        border: 1px solid var(--rx-border);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+        transition: box-shadow 0.2s ease;
+    }
+
+    .rx-card:hover {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+    }
+
+    .rx-card-header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--rx-border);
+        background: #ffffff;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    .patient-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        font-weight: 700;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .pulse-emergency {
+        animation: pulse-red 2s infinite;
+    }
+    @keyframes pulse-red {
+        0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+        70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .med-chip {
+        font-size: 0.78rem;
+        padding: 0.35rem 0.65rem;
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        color: #334155;
+        border-radius: 50rem;
+        cursor: pointer;
+        transition: all 0.15s ease-in-out;
+        display: inline-flex;
+        align-items: center;
+        margin: 2px;
+    }
+    .med-chip:hover {
+        background: #e0f2fe;
+        color: #0369a1;
+        border-color: #38bdf8;
+        transform: translateY(-1px);
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
+    }
+
+    .table-meds th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        padding: 0.65rem 0.75rem;
+        border-bottom: 2px solid var(--rx-border);
+    }
+    .table-meds td {
+        padding: 0.5rem 0.6rem;
+        vertical-align: middle;
+    }
+
+    .btn-emerald {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        border: none;
+    }
+    .btn-emerald:hover {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+</style>
+
+<!-- Top Breadcrumbs & Page Action Header -->
+<div class="rx-page-header">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-1 small text-muted">
+                        <li class="breadcrumb-item"><a href="/doctor" class="text-decoration-none text-muted"><i class="bi bi-house me-1"></i>Doctor Home</a></li>
+                        <li class="breadcrumb-item"><a href="/doctor_view_clinical_reports" class="text-decoration-none text-muted">Clinical Reports</a></li>
+                        <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">Review &amp; Prescription</li>
+                    </ol>
+                </nav>
+                <h3 class="fw-bold text-dark mb-0 d-flex align-items-center">
+                    <i class="bi bi-clipboard2-pulse text-primary me-2"></i>Clinical Assessment &amp; Prescription Workstation
+                </h3>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                {% if report['status'] == 'Prescribed' %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fs-6 fw-bold">
+                        <i class="bi bi-check-circle-fill me-1"></i>Prescription Issued
+                    </span>
+                    {% if existing_presc %}
+                        <a href="/view_prescription/{{ existing_presc['prescription_id'] }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm fw-semibold">
+                            <i class="bi bi-printer me-1"></i>View / Print Official Rx
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill fs-6 fw-bold">
+                        <i class="bi bi-clock-history me-1"></i>Pending Review
+                    </span>
+                {% endif %}
+                <a href="/doctor_view_clinical_reports" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                    <i class="bi bi-arrow-left me-1"></i>All Reports
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+
+    <!-- Patient Demographics Banner -->
+    <div class="rx-card p-3 mb-4">
+        <div class="row align-items-center gy-3">
+            <div class="col-md-5 d-flex align-items-center">
+                <div class="patient-avatar me-3">
+                    {{ patient['first_name'][0]|upper if patient['first_name'] else 'P' }}{{ patient['last_name'][0]|upper if patient['last_name'] else 'T' }}
+                </div>
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <h5 class="fw-bold mb-0 text-dark">{{ patient['first_name'] }} {{ patient['last_name'] }}</h5>
+                        <span class="badge bg-secondary-subtle text-secondary small">#PAT-{{ patient['user_id'] }}</span>
+                    </div>
+                    <div class="small text-muted mt-1">
+                        <i class="bi bi-geo-alt text-danger me-1"></i>{{ patient['place'] or 'Location not specified' }} &bull; {{ patient['house_name'] or '' }}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="row g-2 small">
+                    <div class="col-6">
+                        <div class="text-muted small text-uppercase fw-semibold" style="font-size:0.7rem;">Phone</div>
+                        <div class="fw-semibold text-dark"><i class="bi bi-telephone text-primary me-1"></i>{{ patient['phone'] or 'N/A' }}</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-muted small text-uppercase fw-semibold" style="font-size:0.7rem;">Email</div>
+                        <div class="fw-semibold text-dark text-truncate" title="{{ patient['email'] }}"><i class="bi bi-envelope text-primary me-1"></i>{{ patient['email'] or 'N/A' }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 text-md-end">
+                <div class="small text-muted"><strong>Intake ID:</strong> #RPT-{{ report['report_id'] }}</div>
+                <div class="small text-muted"><strong>Intake Date:</strong> {{ report['created_at'].strftime('%b %d, %Y %I:%M %p') if report['created_at'] else 'Recent' }}</div>
+                <div class="mt-1">
+                    <a href="/doctor_msg" class="btn btn-sm btn-outline-info rounded-pill px-3 py-1 fw-semibold" style="font-size: 0.78rem;">
+                        <i class="bi bi-chat-dots me-1"></i>Message Patient
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Workspace Grid -->
+    <div class="row g-4">
+
+        <!-- Left Column: Multi-Agent Clinical Intake Summary -->
+        <div class="col-lg-6">
+            <div class="rx-card h-100">
+                <div class="rx-card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); color: white;">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-robot fs-5"></i>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Multi-Agent Clinical Intelligence Intake</h6>
+                            <small class="opacity-75" style="font-size: 0.75rem;">Deep diagnostic evaluation &amp; patient telemetry</small>
+                        </div>
+                    </div>
+                    <span class="badge bg-light text-primary fw-semibold px-2 py-1" style="font-size: 0.72rem;">
+                        Intake Synthesis
+                    </span>
+                </div>
+
+                <div class="p-4 custom-scrollbar" style="max-height: 780px; overflow-y: auto;">
+
+                    <!-- Emergency Red-Flag Alert Banner (if applicable) -->
+                    {% if summary_doc.get('is_emergency') or 'EMERGENCY' in report.get('severity', '') %}
+                    <div class="alert alert-danger border-danger p-3 mb-3 rx-card pulse-emergency" style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-left: 6px solid #dc2626 !important;">
+                        <div class="d-flex align-items-start gap-2 mb-2">
+                            <i class="bi bi-exclamation-octagon-fill text-danger fs-3 flex-shrink-0"></i>
+                            <div>
+                                <h6 class="fw-bold text-danger mb-0">🚨 EMERGENCY CRITICAL RED-FLAG TRIGGERED</h6>
+                                <div class="small text-danger fw-semibold">Patient exhibited acute emergency clinical criteria during autonomous intake!</div>
+                            </div>
+                        </div>
+                        <div class="p-2 bg-white rounded border border-danger small">
+                            <div><strong>Trigger Reason:</strong> <span class="text-danger fw-bold">{{ summary_doc.get('emergency_trigger', 'Critical symptom severity score exceeded') }}</span></div>
+                            <div class="mt-1"><strong>Action Protocol:</strong> {{ summary_doc.get('emergency_protocol', 'Immediate clinical stabilization & hospital transport evaluation required.') }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Predicted Disease / Condition Banner -->
+                    <div class="p-3 rounded-3 mb-3 rx-card" style="background: {{ '#fff1f2' if summary_doc.get('is_emergency') else '#f0fdf4' }}; border: 1.5px solid {{ '#f87171' if summary_doc.get('is_emergency') else '#86efac' }};">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-uppercase small fw-bold {{ 'text-danger' if summary_doc.get('is_emergency') else 'text-success' }} mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                                    <i class="bi bi-clipboard2-check-fill me-1"></i>Primary Diagnostic Hypothesis
+                                </div>
+                                <h5 class="fw-bold text-dark mb-0">{{ summary_doc.get('predicted_disease', report['chief_complaint']) }}</h5>
+                            </div>
+                            <div>
+                                {% if summary_doc.get('is_emergency') %}
+                                    <span class="badge bg-danger px-3 py-2 fs-6 shadow-sm"><i class="bi bi-radioactive me-1"></i> CRITICAL ACUITY</span>
+                                {% else %}
+                                    <span class="badge bg-success px-3 py-2 shadow-sm"><i class="bi bi-check-circle me-1"></i> Stable Outpatient</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chief Complaint -->
+                    <div class="mb-3">
+                        <label class="text-uppercase small fw-bold text-muted mb-1" style="font-size: 0.72rem; letter-spacing: 0.04em;">Chief Complaint</label>
+                        <div class="p-3 bg-light rounded-3 border-start border-danger border-4 rx-card">
+                            <strong class="text-dark fs-6">{{ report['chief_complaint'] }}</strong>
+                        </div>
+                    </div>
+
+                    <!-- History of Presenting Complaint (HPC) -->
+                    <div class="mb-3">
+                        <label class="text-uppercase small fw-bold text-muted mb-1" style="font-size: 0.72rem; letter-spacing: 0.04em;">History of Presenting Complaint (HPC)</label>
+                        <div class="p-3 bg-light rounded-3 border rx-card">
+                            {% if summary_doc.get('hpc') %}
+                                <p class="mb-2 text-dark small">{{ summary_doc['hpc'].get('presentation', '') }}</p>
+                                <div class="row g-2 pt-2 border-top mt-1 small">
+                                    <div class="col-6">
+                                        <span class="text-muted">&bull; <strong>Onset:</strong></span> {{ summary_doc['hpc'].get('onset_duration', report['duration']) }}
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="text-muted">&bull; <strong>Severity:</strong></span> <span class="badge bg-secondary-subtle text-secondary">{{ summary_doc['hpc'].get('severity_score', report['severity']) }}</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="text-muted">&bull; <strong>Aggravating:</strong></span> {{ summary_doc['hpc'].get('triggers_aggravators', 'None noted') }}
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="text-muted">&bull; <strong>Associated:</strong></span> {{ summary_doc['hpc'].get('associated_symptoms', 'None') }}
+                                    </div>
+                                </div>
+                            {% else %}
+                                <p class="small text-muted mb-0">{{ report['symptoms'] }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Systemic Review -->
+                    {% if summary_doc.get('systemic_review') %}
+                    <div class="mb-3">
+                        <label class="text-uppercase small fw-bold text-muted mb-1" style="font-size: 0.72rem; letter-spacing: 0.04em;">Systemic Review &amp; Symptom Checklist</label>
+                        <div class="p-3 bg-light rounded-3 border rx-card">
+                            <div class="mb-2">
+                                <span class="badge bg-primary text-white mb-1"><i class="bi bi-plus-circle me-1"></i>Pertinent Positives</span>
+                                <div class="mt-1">
+                                    {% for p in summary_doc['systemic_review'].get('pertinent_positives', []) %}
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-1 mb-1">{{ p }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div>
+                                <span class="badge bg-secondary text-white mb-1"><i class="bi bi-dash-circle me-1"></i>Pertinent Negatives</span>
+                                <div class="mt-1">
+                                    {% for n in summary_doc['systemic_review'].get('pertinent_negatives', []) %}
+                                        <span class="badge bg-light text-secondary border me-1 mb-1">{{ n }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Medical & Drug History -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="text-uppercase small fw-bold text-muted mb-1" style="font-size: 0.72rem; letter-spacing: 0.04em;">Past Medical History</label>
+                            <div class="p-2 bg-light rounded-3 border small rx-card" style="min-height: 52px;">
+                                <i class="bi bi-activity text-secondary me-1"></i>{{ summary_doc.get('medical_history', 'None reported') }}
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <label class="text-uppercase small fw-bold text-muted mb-1" style="font-size: 0.72rem; letter-spacing: 0.04em;">Known Allergies</label>
+                            <div class="p-2 rounded-3 border small rx-card fw-bold {{ 'bg-danger-subtle text-danger border-danger-subtle' if summary_doc.get('allergies') and 'No' not in summary_doc.get('allergies') else 'bg-light text-muted' }}" style="min-height: 52px;">
+                                <i class="bi bi-shield-exclamation text-danger me-1"></i>{{ summary_doc.get('allergies', 'No known allergies reported') }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Multi-Agent AI Consensus Box -->
+                    {% if summary_doc.get('multi_agent_consensus') %}
+                    {% set consensus = summary_doc['multi_agent_consensus'] %}
+                    {% set openai = consensus.get('openai_decision', {}) %}
+                    {% set deepseek = consensus.get('deepseek_decision', {}) %}
+                    
+                    <div class="mb-3 p-3 rounded-3 rx-card" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc;">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-shield-check me-1"></i>Multi-Agent Clinical Consensus</span>
+                            <span class="small text-info fw-bold">{{ consensus.get('consensus_rate', '95% Alignment') }}</span>
+                        </div>
+                        <div class="fw-bold fs-6 text-white mt-1">{{ consensus.get('primary_differential', summary_doc.get('chief_complaint', '')) }}</div>
+                        <div class="small text-slate-300 mt-1 opacity-75">
+                            Acuity: <span class="badge bg-warning text-dark">{{ consensus.get('triage_urgency', summary_doc.get('risk_level', 'Moderate')) }}</span> &bull; {{ consensus.get('consensus_verdict', 'Unanimous Multi-Model Agreement') }}
+                        </div>
+                    </div>
+
+                    <!-- Multi-Agent Comparison Cards -->
+                    <div class="row g-2 mb-3">
+                        <!-- OpenAI GPT-4o Agent -->
+                        <div class="col-md-6">
+                            <div class="rx-card h-100 p-2" style="font-size: 0.82rem; background: #fafafa;">
+                                <div class="d-flex justify-content-between align-items-center border-bottom pb-1 mb-2">
+                                    <span class="fw-bold text-primary"><i class="bi bi-robot me-1"></i>OpenAI (GPT-4o)</span>
+                                    <span class="badge bg-primary-subtle text-primary" style="font-size: 0.65rem;">{{ openai.get('status', 'Active') }}</span>
+                                </div>
+                                <div class="mb-1"><strong>Hypothesis:</strong> <span class="text-primary fw-semibold">{{ openai.get('primary_diagnostic_hypothesis', '') }}</span></div>
+                                <div class="mb-1"><strong>Triage:</strong> <span class="badge bg-info-subtle text-info border border-info-subtle">{{ openai.get('triage_urgency', '') }}</span> <span class="text-muted">(Conf: {{ openai.get('confidence_score', '88%') }})</span></div>
+                                <div class="text-muted mb-1" style="font-size: 0.75rem;"><strong>Rationale:</strong> {{ openai.get('clinical_rationale', '') }}</div>
+                                {% if openai.get('differential_diagnoses') %}
+                                    <div class="mt-1 pt-1 border-top" style="font-size: 0.75rem;">
+                                        <strong>Differentials:</strong>
+                                        <ul class="ps-3 mb-0 text-muted">
+                                            {% for d in openai['differential_diagnoses'] %}
+                                                <li>{{ d }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- DeepSeek V3 Agent -->
+                        <div class="col-md-6">
+                            <div class="rx-card h-100 p-2" style="font-size: 0.82rem; background: #fafafa;">
+                                <div class="d-flex justify-content-between align-items-center border-bottom pb-1 mb-2">
+                                    <span class="fw-bold text-info"><i class="bi bi-diagram-3-fill me-1"></i>DeepSeek (V3)</span>
+                                    <span class="badge bg-info-subtle text-info" style="font-size: 0.65rem;">{{ deepseek.get('status', 'Active') }}</span>
+                                </div>
+                                <div class="mb-1"><strong>Etiology:</strong> {{ deepseek.get('etiological_breakdown', '') }}</div>
+                                <div class="text-secondary mb-1" style="font-size: 0.75rem;"><strong>Mechanism:</strong> {{ deepseek.get('pathophysiology_summary', '') }}</div>
+                                <div class="text-success fw-semibold mb-1" style="font-size: 0.75rem;"><strong>Guidance:</strong> {{ deepseek.get('pharmacotherapy_guidance', '') }}</div>
+                                {% if deepseek.get('medication_safety_cautions') %}
+                                    <div class="mt-1 pt-1 border-top text-danger" style="font-size: 0.75rem;">
+                                        <strong>Cautions:</strong>
+                                        <ul class="ps-3 mb-0">
+                                            {% for c in deepseek['medication_safety_cautions'] %}
+                                                <li>{{ c }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Multi-Agent Synthesized Findings -->
+                    <div class="p-3 bg-primary-subtle border border-primary-subtle rounded-3 rx-card">
+                        <h6 class="fw-bold text-primary mb-2 d-flex align-items-center">
+                            <i class="bi bi-cpu-fill me-2"></i>Synthesized Clinical Impressions
+                        </h6>
+                        <ul class="mb-0 small text-dark ps-3">
+                            {% if summary_doc.get('ai_findings') %}
+                                {% for f in summary_doc['ai_findings'] %}
+                                    <li class="mb-1">{{ f }}</li>
+                                {% endfor %}
+                            {% else %}
+                                <li>{{ report['ai_findings'] }}</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Doctor's Prescription Editor -->
+        <div class="col-lg-6">
+            <div class="rx-card h-100">
+                <div class="rx-card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white;">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-prescription2 fs-4"></i>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Physician Prescription &amp; Clinical Orders</h6>
+                            <small class="opacity-75" style="font-size: 0.75rem;">Formulate treatment plan, medications, and advice</small>
+                        </div>
+                    </div>
+                    <span class="badge bg-light text-success fw-semibold px-2 py-1" style="font-size: 0.72rem;">
+                        Rx Authorized
+                    </span>
+                </div>
+
+                <div class="p-4">
+                    <form action="/doctor_submit_prescription" method="post" id="prescForm">
+                        <input type="hidden" name="report_id" value="{{ report['report_id'] }}">
+                        <input type="hidden" name="user_id" value="{{ report['user_id'] }}">
+
+                        <!-- Diagnosis Field -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-dark d-flex justify-content-between">
+                                <span>Clinical Diagnosis / Final Assessment <span class="text-danger">*</span></span>
+                                <small class="text-muted fw-normal">ICD-10 or clinical description</small>
+                            </label>
+                            <div class="input-group shadow-sm">
+                                <span class="input-group-text bg-light text-primary"><i class="bi bi-heart-pulse"></i></span>
+                                <input type="text" name="diagnosis" class="form-control fw-semibold" required
+                                       value="{{ existing_presc['diagnosis'] if existing_presc else (summary_doc.get('chief_complaint', '') ~ ' - Clinical Evaluation') }}"
+                                       placeholder="e.g. Acute Viral Bronchitis / Upper Respiratory Tract Infection">
+                            </div>
+                        </div>
+
+                        <!-- Quick Presets -->
+                        <div class="mb-3 p-2 bg-light rounded-3 border">
+                            <div class="small fw-semibold text-muted mb-1 d-flex align-items-center justify-content-between">
+                                <span><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Quick Add Common Medicine Presets:</span>
+                                <span class="text-muted" style="font-size: 0.7rem;">Click to append</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span class="med-chip" onclick="addMedRow('Paracetamol', '650mg', '1-0-1', '5 days', 'After food')">+ Paracetamol 650mg</span>
+                                <span class="med-chip" onclick="addMedRow('Amoxicillin', '500mg', '1-0-1', '5 days', 'After food')">+ Amoxicillin 500mg</span>
+                                <span class="med-chip" onclick="addMedRow('Azithromycin', '500mg', '1-0-0', '3 days', '1 hr before food')">+ Azithromycin 500mg</span>
+                                <span class="med-chip" onclick="addMedRow('Pantoprazole', '40mg', '1-0-0', '5 days', '30 min before breakfast')">+ Pantoprazole 40mg</span>
+                                <span class="med-chip" onclick="addMedRow('Levocetirizine', '5mg', '0-0-1', '5 days', 'Bedtime')">+ Levocetirizine 5mg</span>
+                                <span class="med-chip" onclick="addMedRow('Metformin', '500mg', '1-0-1', '30 days', 'With meals')">+ Metformin 500mg</span>
+                                <span class="med-chip" onclick="addMedRow('ORS Solution', '1 sachet', 'SOS', '3 days', 'Dissolve in 1L water')">+ ORS</span>
+                            </div>
+                        </div>
+
+                        <!-- Medicines Dynamic Table -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label fw-bold text-dark mb-0 d-flex align-items-center">
+                                    <i class="bi bi-capsule-pill text-success me-1"></i>Prescribed Medications <span class="text-danger ms-1">*</span>
+                                </label>
+                                <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 shadow-sm fw-semibold" onclick="addMedRow()">
+                                    <i class="bi bi-plus-circle me-1"></i> Add Custom Row
+                                </button>
+                            </div>
+
+                            <div class="table-responsive border rounded-3 shadow-sm bg-white">
+                                <table class="table table-sm table-hover align-middle mb-0 table-meds" id="medsTable">
+                                    <thead>
+                                        <tr>
+                                            <th style="min-width: 140px;">Medicine Name</th>
+                                            <th style="min-width: 85px;">Dosage</th>
+                                            <th style="min-width: 110px;">Frequency</th>
+                                            <th style="min-width: 85px;">Duration</th>
+                                            <th style="min-width: 120px;">Instructions</th>
+                                            <th style="width: 36px;" class="text-center"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="medsBody">
+                                        <!-- Dynamically generated rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Advice & Notes -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark d-flex justify-content-between">
+                                <span><i class="bi bi-chat-left-text text-primary me-1"></i>Advice, Dietary &amp; Follow-up Instructions</span>
+                                <small class="text-muted fw-normal">Patient instructions</small>
+                            </label>
+                            <textarea name="advice_notes" rows="3" class="form-control shadow-sm" placeholder="e.g. Drink plenty of warm fluids, steam inhalation twice daily, rest for 3 days. Return for review if fever persists past 48 hours.">{{ existing_presc['advice_notes'] if existing_presc else '' }}</textarea>
+                        </div>
+
+                        <!-- Action Submit Section -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-emerald btn-lg fw-bold shadow py-2 rounded-3 d-flex align-items-center justify-content-center">
+                                <i class="bi bi-check2-circle fs-5 me-2"></i> Approve Report &amp; Issue Prescription
+                            </button>
+                            {% if existing_presc %}
+                                <a href="/view_prescription/{{ existing_presc['prescription_id'] }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill py-2 shadow-sm fw-semibold text-center">
+                                    <i class="bi bi-printer me-1"></i> View / Print Existing Issued Prescription (#RX-{{ existing_presc['prescription_id'] }})
+                                </a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // Existing medicines if editing or defaults
+    const initialMeds = {{ existing_meds_json|safe if existing_meds_json else '[]' }};
+
+    function addMedRow(name = '', dosage = '', frequency = '1-0-1', duration = '5 days', instructions = 'After Food') {
+        const tbody = document.getElementById('medsBody');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>
+                <input type="text" name="med_name[]" class="form-control form-control-sm border-0 bg-light fw-semibold" value="${escapeHtml(name)}" placeholder="e.g. Paracetamol" required>
+            </td>
+            <td>
+                <input type="text" name="med_dosage[]" class="form-control form-control-sm border-0 bg-light" value="${escapeHtml(dosage)}" placeholder="e.g. 500mg" required>
+            </td>
+            <td>
+                <select name="med_freq[]" class="form-select form-select-sm border-0 bg-light">
+                    <option value="1-0-1" ${frequency === '1-0-1' ? 'selected' : ''}>1-0-1 (BD)</option>
+                    <option value="1-1-1" ${frequency === '1-1-1' ? 'selected' : ''}>1-1-1 (TDS)</option>
+                    <option value="1-0-0" ${frequency === '1-0-0' ? 'selected' : ''}>1-0-0 (Morn)</option>
+                    <option value="0-0-1" ${frequency === '0-0-1' ? 'selected' : ''}>0-0-1 (Night)</option>
+                    <option value="SOS" ${frequency === 'SOS' ? 'selected' : ''}>SOS (Needed)</option>
+                </select>
+            </td>
+            <td>
+                <input type="text" name="med_dur[]" class="form-control form-control-sm border-0 bg-light" value="${escapeHtml(duration)}" placeholder="e.g. 5 days" required>
+            </td>
+            <td>
+                <input type="text" name="med_inst[]" class="form-control form-control-sm border-0 bg-light" value="${escapeHtml(instructions)}" placeholder="e.g. After Food">
+            </td>
+            <td class="text-center">
+                <button type="button" class="btn btn-sm btn-link text-danger p-0 border-0" onclick="removeMedRow(this)" title="Remove row">
+                    <i class="bi bi-trash fs-6"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function removeMedRow(btn) {
+        const tbody = document.getElementById('medsBody');
+        if (tbody.children.length > 1) {
+            btn.closest('tr').remove();
+        } else {
+            alert("At least one medicine row is required in the prescription.");
+        }
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+        return text.toString().replace(/[&<>"']/g, m => map[m]);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        if (initialMeds && initialMeds.length > 0) {
+            initialMeds.forEach(m => {
+                addMedRow(m.name, m.dosage, m.frequency, m.duration, m.instructions);
+            });
+        } else {
+            // Sensible defaults
+            addMedRow('Paracetamol', '650mg', '1-0-1', '5 days', 'After Food');
+            addMedRow('Levocetirizine', '5mg', '0-0-1', '5 days', 'Bedtime');
+        }
+    });
+</script>
+
+{% include 'doctor_footer.html' %}

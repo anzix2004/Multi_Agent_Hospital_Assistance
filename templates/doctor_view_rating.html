@@ -1,0 +1,30 @@
+{% include "doctor_header.html" %}
+    <h1>&emsp;View rating</h1>
+    <table class="table">
+        <thead class="table-success">
+        <tr>
+            <th>Sl No.</th>
+            <th>First_name</th>
+            <th>Last_name</th>
+            <th>rate</th>
+            <th>review</th>
+            <th>Date_time</th>
+        </tr>
+    </thead>
+
+        {% for row in data['view_rating'] %}
+
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ row['first_name']}}</td>
+            <td>{{ row['last_name']}}</td>
+            <td>{{ row['rate']}}</td>
+            <td>{{ row['review']}}</td>
+            <td>{{ row['date_time']}}</td>
+        </tr>
+
+        {% endfor %}
+    </table>
+    <br><br><br><br><br><br>
+
+{% include "doctor_footer.html" %}

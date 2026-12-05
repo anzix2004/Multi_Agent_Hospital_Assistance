@@ -1,0 +1,120 @@
+{% include 'user_header.html'%}
+
+<section id="user-profile" class="section light-background py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-md-10">
+        <div class="card shadow-lg border-0 rounded-4 p-4 p-md-5 bg-white">
+          
+          <div class="text-center mb-4">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-2">
+              <i class="bi bi-person-gear me-1"></i>Patient Profile Management
+            </span>
+            <h2 class="fw-bold text-dark">Update Profile</h2>
+            <p class="text-muted small">
+              Manage your personal and contact details for consultation records and clinical notifications.
+            </p>
+          </div>
+
+          {% if data['up'] %}
+          {% set u = data['up'][0] %}
+          <form method="post" enctype="multipart/form-data">
+            
+            <!-- Personal Information -->
+            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+              <i class="bi bi-person-vcard me-2"></i>Personal & Contact Details
+            </h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">First Name *</label>
+                <input type="text" name="fname" value="{{ u['first_name'] }}" class="form-control" required placeholder="First name">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Last Name *</label>
+                <input type="text" name="lname" value="{{ u['last_name'] }}" class="form-control" required placeholder="Last name">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Email Address *</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope"></i></span>
+                  <input type="email" name="email" value="{{ u['email'] }}" class="form-control border-start-0" required placeholder="name@example.com">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Phone Number (10 digits) *</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-telephone"></i></span>
+                  <input type="tel" name="phone" value="{{ u['phone'] }}" pattern="[0-9]{10}" class="form-control border-start-0" required placeholder="10-digit number">
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">House / Residence Name *</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-house-door"></i></span>
+                  <input type="text" name="hname" value="{{ u['house_name'] }}" class="form-control border-start-0" required placeholder="Residence name">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold text-secondary small">City / Place *</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-geo-alt"></i></span>
+                  <input type="text" name="place" value="{{ u['place'] }}" class="form-control border-start-0" required placeholder="City or locality">
+                </div>
+              </div>
+            </div>
+
+            <!-- Profile Photo -->
+            <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
+              <i class="bi bi-camera me-2"></i>Profile Picture
+            </h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-12">
+                <div class="d-flex align-items-center gap-3 mb-3 p-3 border rounded-3 bg-light">
+                  {% if u['path'] %}
+                    <img src="/{{ u['path'] }}" alt="Current Photo" class="rounded-circle shadow-sm" style="width: 64px; height: 64px; object-fit: cover;">
+                  {% else %}
+                    <div class="rounded-circle bg-secondary-subtle text-secondary d-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
+                      <i class="bi bi-person fs-2"></i>
+                    </div>
+                  {% endif %}
+                  <div>
+                    <span class="fw-semibold text-dark small d-block">Current Profile Photo</span>
+                    <span class="text-muted small">Choose a new image below if you wish to replace it.</span>
+                  </div>
+                </div>
+
+                <label class="form-label fw-semibold text-secondary small">Replace Photo</label>
+                <input type="file" name="image" class="form-control" accept="image/*">
+                <div class="form-text small text-muted">Supported formats: JPG, PNG, WEBP.</div>
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="d-grid mt-4">
+              <button type="submit" name="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm fw-semibold">
+                <i class="bi bi-check-circle-fill me-2"></i>Save Profile Changes
+              </button>
+            </div>
+
+            <div class="text-center mt-3">
+              <a href="/user_home" class="text-muted small text-decoration-none">
+                <i class="bi bi-arrow-left me-1"></i>Back to Patient Portal
+              </a>
+            </div>
+
+          </form>
+          {% else %}
+          <div class="alert alert-warning text-center rounded-3">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>No profile details found.
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include 'public_footer.html'%}

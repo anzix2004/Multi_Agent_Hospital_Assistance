@@ -1,0 +1,112 @@
+{% include "user_header.html" %}
+
+<div class="container mt-5">
+    <div class="card shadow-lg p-4 rounded">
+        <h2 class="text-center text-primary">Health Data Form</h2>
+
+        <!-- Display Prediction Result -->
+        {% if data['prediction'] %}
+            <div class="alert alert-info text-center">
+                <h4>🩺 Prediction Result: <strong>{{ data['prediction'] }}</strong></h4>
+            </div>
+        {% endif %}
+
+        <form action="{{ url_for('api.api_prediction') }}" method="post">
+            
+            <!-- Age -->
+            <div class="mb-3">
+                <label for="age" class="form-label">Age:</label>
+                <input type="number" id="age" name="age" class="form-control" min="1" required>
+            </div>
+
+            <!-- Gender -->
+            <div class="mb-3">
+                <label class="form-label">Gender:</label>
+                <select name="gender" class="form-control">
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <!-- Hypertension -->
+            <div class="mb-3">
+                <label class="form-label">Do you have Hypertension?</label>
+                <select name="hyper" class="form-control">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <!-- Heart Disease -->
+            <div class="mb-3">
+                <label class="form-label">Do you have Heart Disease?</label>
+                <select name="heart" class="form-control">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <!-- Marital Status -->
+            <div class="mb-3">
+                <label class="form-label">Have you ever been married?</label>
+                <select name="mrg" class="form-control">
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+
+            <!-- Work Type -->
+            <div class="mb-3">
+                <label class="form-label">Work Type:</label>
+                <select name="wrk_type" class="form-control">
+                    <option value="private">Private</option>
+                    <option value="self-employed">Self-employed</option>
+                    <option value="never_worked">Never Worked</option>
+                    <option value="children">Children</option>
+                </select>
+            </div>
+
+            <!-- Residence Type -->
+            <div class="mb-3">
+                <label class="form-label">Residence Type:</label>
+                <select name="residence" class="form-control">
+                    <option value="urban">Urban</option>
+                    <option value="rural">Rural</option>
+                </select>
+            </div>
+
+            <!-- Average Glucose Level -->
+            <div class="mb-3">
+                <label for="glucose" class="form-label">Average Glucose Level:</label>
+                <input type="number" id="glucose" name="glucose" class="form-control" step="0.1" required>
+            </div>
+
+            <!-- BMI -->
+            <div class="mb-3">
+                <label for="bmi" class="form-label">BMI (Body Mass Index):</label>
+                <input type="number" id="bmi" name="bmi" class="form-control" step="0.1" required>
+            </div>
+
+            <!-- Smoking Status -->
+            <div class="mb-3">
+                <label class="form-label">Smoking Status:</label>
+                <select name="smoke" class="form-control">
+                    <option value="never smoked">Never Smoked</option>
+                    <option value="formerly smoked">Formerly Smoked</option>
+                    <option value="smokes">Smokes</option>
+                </select>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="text-center">
+                <button type="submit" name="submit" class="btn btn-success">
+                    <i class="fas fa-check"></i> Submit
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% include "admin_footer.html" %}

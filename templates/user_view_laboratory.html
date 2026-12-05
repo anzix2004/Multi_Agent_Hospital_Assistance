@@ -1,0 +1,51 @@
+{% include "user_header.html" %}
+
+<div class="container mt-5">
+    <div class="card shadow-lg p-4 rounded">
+        <h2 class="text-center text-primary">🔬 Registered Laboratories</h2>
+
+        {% if data['view_laboratories'] %}
+            <table class="table table-bordered table-hover mt-4">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>Sl No.</th>
+                        <th>Name</th>
+                        <th>Place</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Action</th> <!-- Option for future actions -->
+                    </tr>
+                </thead>
+                <tbody class="text-center">
+                    {% for lab in data['view_laboratories'] %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ lab['name'] }}</td>
+                            <td>{{ lab['place'] }}</td>
+                            <td>{{ lab['phone'] }}</td>
+                            <td>{{ lab['email'] }}</td>
+                            <td>
+                                <a href="?action=request&lab_id={{lab['laboratory_id']}}" class="btn btn-info btn-sm">
+                                    <i class="fas fa-eye"></i> Send Request
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="alert alert-info text-center">
+                <h4>🔍 No Laboratories Found</h4>
+                <p>No laboratory registrations are available at the moment.</p>
+            </div>
+        {% endif %}
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('api.user_home') }}" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+{% include "admin_footer.html" %}

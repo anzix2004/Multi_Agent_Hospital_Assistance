@@ -1,0 +1,388 @@
+{% include "admin_header.html" %}
+
+<style>
+  .lab-management-page {
+    background-color: #f8fafc;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  .page-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0369a1 100%);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 28px 34px;
+    margin-bottom: 28px;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
+  }
+
+  .stat-mini-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 4px 14px -2px rgba(25, 119, 204, 0.08);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    transition: transform 0.2s ease;
+  }
+
+  .stat-mini-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .lab-table-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 20px -2px rgba(25, 119, 204, 0.08);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+  }
+
+  .lab-thumb {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+
+  .lab-thumb-placeholder {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    background-color: #f1f5f9;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    border: 2px solid #e2e8f0;
+  }
+
+  .table-custom {
+    vertical-align: middle;
+    margin-bottom: 0;
+  }
+
+  .table-custom thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 14px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .table-custom tbody td {
+    padding: 16px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+  }
+
+  .table-custom tbody tr:hover {
+    background-color: #f8fafc;
+  }
+
+  .badge-active {
+    background-color: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+    font-weight: 600;
+  }
+
+  .badge-pending {
+    background-color: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fde68a;
+    font-weight: 600;
+  }
+
+  .badge-suspended {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    font-weight: 600;
+  }
+
+  .badge-rejected {
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    font-weight: 600;
+  }
+</style>
+
+<div class="lab-management-page">
+  <div class="container-fluid px-lg-5 pt-4">
+
+    <!-- Top Banner -->
+    <div class="page-banner">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <div class="d-flex align-items-center mb-2">
+            <span class="badge bg-light text-dark me-2 px-3 py-1 rounded-pill shadow-sm">
+              <i class="bi bi-shield-check text-primary me-1"></i>Accreditation Authority
+            </span>
+            <span class="text-info fw-semibold small">Hospital Diagnostic Registry</span>
+          </div>
+          <h2 class="fw-bold mb-1 text-white">Diagnostic Laboratory Management</h2>
+          <p class="text-light mb-0 opacity-75">
+            Approve verified clinical diagnostic laboratories or suspend non-compliant facilities to restrict test requests and portal access.
+          </p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+          <a href="/admin" class="btn btn-outline-light btn-sm rounded-pill px-3 py-2 shadow-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flash Notifications -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm rounded-4 mb-4" role="alert">
+            <i class="bi bi-info-circle-fill me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- 4 Summary KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-xl-3 col-sm-6">
+        <div class="stat-mini-card">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small text-uppercase fw-semibold">Total Facilities</span>
+              <h3 class="fw-bold mb-0 text-dark mt-1">{{ data.counts.total }}</h3>
+            </div>
+            <div class="rounded-circle p-3" style="background-color: #eff6ff; color: #2563eb;">
+              <i class="bi bi-hospital fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-sm-6">
+        <div class="stat-mini-card">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small text-uppercase fw-semibold">Approved & Active</span>
+              <h3 class="fw-bold mb-0 text-success mt-1">{{ data.counts.active }}</h3>
+            </div>
+            <div class="rounded-circle p-3" style="background-color: #ecfdf5; color: #10b981;">
+              <i class="bi bi-check-circle fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-sm-6">
+        <div class="stat-mini-card">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small text-uppercase fw-semibold">Pending Approval</span>
+              <h3 class="fw-bold mb-0 text-warning mt-1">{{ data.counts.pending }}</h3>
+            </div>
+            <div class="rounded-circle p-3" style="background-color: #fef3c7; color: #f59e0b;">
+              <i class="bi bi-clock-history fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-sm-6">
+        <div class="stat-mini-card">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <span class="text-muted small text-uppercase fw-semibold">Suspended</span>
+              <h3 class="fw-bold mb-0 text-danger mt-1">{{ data.counts.suspended }}</h3>
+            </div>
+            <div class="rounded-circle p-3" style="background-color: #fef2f2; color: #ef4444;">
+              <i class="bi bi-slash-circle fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Laboratories Data Table Card -->
+    <div class="lab-table-card">
+      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+          <h5 class="fw-bold text-dark mb-0">
+            <i class="bi bi-building-check text-primary me-2"></i>Accredited Laboratory Facilities
+          </h5>
+          <span class="text-muted small">Manage live authorization and operational statuses</span>
+        </div>
+        <span class="badge bg-light text-secondary border">
+          {{ data.view|length }} Registered Lab{% if data.view|length != 1 %}s{% endif %}
+        </span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-custom">
+          <thead>
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th style="width: 80px;">Facility</th>
+              <th>Laboratory & Account</th>
+              <th>Location</th>
+              <th>Contact Details</th>
+              <th>License / Accreditation</th>
+              <th>Accreditation Status</th>
+              <th class="text-end" style="min-width: 170px;">Administrative Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if data['view'] %}
+              {% for row in data['view'] %}
+                {% set u_type = row['user_type']|default('') %}
+                <tr {% if u_type|lower == 'suspended' %}style="background-color: #fff8f8;"{% elif u_type|lower == 'pending' %}style="background-color: #fffdf5;"{% endif %}>
+                  <td class="fw-bold text-secondary">{{ loop.index }}</td>
+                  
+                  <!-- Facility Thumbnail -->
+                  <td>
+                    {% if row['path'] %}
+                      <img src="/{{ row['path'] }}" alt="{{ row['name'] }}" class="lab-thumb"
+                           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                      <div class="lab-thumb-placeholder" style="display: none;">
+                        <i class="bi bi-hospital"></i>
+                      </div>
+                    {% else %}
+                      <div class="lab-thumb-placeholder">
+                        <i class="bi bi-hospital"></i>
+                      </div>
+                    {% endif %}
+                  </td>
+
+                  <!-- Laboratory Name & Username -->
+                  <td>
+                    <div class="fw-bold text-dark fs-6">{{ row['name'] }}</div>
+                    <div class="text-muted small">
+                      <i class="bi bi-person-badge me-1"></i>User: <span class="fw-semibold text-secondary">{{ row['username']|default('lab') }}</span>
+                      &bull; ID: #{{ row['laboratory_id'] }}
+                    </div>
+                  </td>
+
+                  <!-- Location -->
+                  <td>
+                    <span class="text-dark">
+                      <i class="bi bi-geo-alt text-danger me-1"></i>{{ row['place'] }}
+                    </span>
+                  </td>
+
+                  <!-- Contact Details -->
+                  <td>
+                    <div>
+                      <a href="tel:{{ row['phone'] }}" class="text-decoration-none text-dark small fw-semibold">
+                        <i class="bi bi-telephone text-primary me-1"></i>{{ row['phone'] }}
+                      </a>
+                    </div>
+                    <div>
+                      <a href="mailto:{{ row['email'] }}" class="text-decoration-none text-muted small">
+                        <i class="bi bi-envelope me-1"></i>{{ row['email'] }}
+                      </a>
+                    </div>
+                  </td>
+
+                  <!-- License / Accreditation Certificate -->
+                  <td>
+                    {% if row['certificate'] %}
+                      <a href="/{{ row['certificate'] }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 shadow-sm">
+                        <i class="bi bi-file-earmark-check-fill me-1"></i>View Accreditation
+                      </a>
+                    {% elif row['path'] %}
+                      <a href="/{{ row['path'] }}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1">
+                        <i class="bi bi-image me-1"></i>View Document
+                      </a>
+                    {% else %}
+                      <span class="badge bg-light text-muted border">Not Uploaded</span>
+                    {% endif %}
+                  </td>
+
+                  <!-- Status Badge -->
+                  <td>
+                    {% if u_type == 'Laboratory' %}
+                      <span class="badge badge-active px-3 py-2 rounded-pill">
+                        <i class="bi bi-check-circle-fill me-1"></i>Approved & Active
+                      </span>
+                    {% elif u_type|lower == 'pending' %}
+                      <span class="badge badge-pending px-3 py-2 rounded-pill">
+                        <i class="bi bi-hourglass-split me-1"></i>Pending Review
+                      </span>
+                    {% elif u_type|lower == 'suspended' %}
+                      <span class="badge badge-suspended px-3 py-2 rounded-pill">
+                        <i class="bi bi-slash-circle-fill me-1"></i>Suspended
+                      </span>
+                    {% elif u_type|lower == 'rejected' %}
+                      <span class="badge badge-rejected px-3 py-2 rounded-pill">
+                        <i class="bi bi-x-circle-fill me-1"></i>Rejected
+                      </span>
+                    {% else %}
+                      <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">
+                        {{ u_type }}
+                      </span>
+                    {% endif %}
+                  </td>
+
+                  <!-- Action Buttons -->
+                  <td class="text-end">
+                    {% if u_type == 'Laboratory' %}
+                      <!-- Active Lab: Can be suspended -->
+                      <a href="?action=suspend&id={{ row['login_id'] }}" 
+                         class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 shadow-sm fw-semibold"
+                         onclick="return confirm('Are you sure you want to SUSPEND {{ row['name'] }}? \n\n• The laboratory will be immediately blocked from portal login.\n• Patients will no longer be able to submit test requests to this facility.');">
+                        <i class="bi bi-slash-circle me-1"></i>Suspend
+                      </a>
+                    {% elif u_type|lower == 'suspended' %}
+                      <!-- Suspended Lab: Can be reactivated / approved -->
+                      <a href="?action=approve&id={{ row['login_id'] }}" 
+                         class="btn btn-sm btn-success rounded-pill px-3 py-1 shadow-sm fw-semibold"
+                         onclick="return confirm('Reactivate and approve {{ row['name'] }}? \n\nThis will restore login access and allow patients to send test requests.');">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reactivate / Approve
+                      </a>
+                    {% elif u_type|lower == 'pending' %}
+                      <!-- Pending Lab: Approve or Reject -->
+                      <a href="?action=approve&id={{ row['login_id'] }}" 
+                         class="btn btn-sm btn-success rounded-pill px-3 py-1 shadow-sm fw-semibold me-1">
+                        <i class="bi bi-check-lg me-1"></i>Approve
+                      </a>
+                      <a href="?action=reject&id={{ row['login_id'] }}" 
+                         class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 shadow-sm fw-semibold"
+                         onclick="return confirm('Reject registration for {{ row['name'] }}?');">
+                        <i class="bi bi-x-lg me-1"></i>Reject
+                      </a>
+                    {% else %}
+                      <!-- Rejected Lab: Option to re-approve -->
+                      <a href="?action=approve&id={{ row['login_id'] }}" 
+                         class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 shadow-sm fw-semibold">
+                        <i class="bi bi-check2-circle me-1"></i>Approve
+                      </a>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="7" class="text-center text-muted py-5">
+                  <div class="mb-2"><i class="bi bi-hospital fs-1 text-secondary opacity-50"></i></div>
+                  <h6 class="fw-bold text-dark">No Diagnostic Laboratories Registered</h6>
+                  <p class="small text-muted mb-0">When new medical laboratory facilities register, they will appear here for approval or suspension.</p>
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% include "admin_footer.html" %}

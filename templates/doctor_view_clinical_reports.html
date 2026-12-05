@@ -1,0 +1,84 @@
+{% include 'doctor_header.html' %}
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-primary"><i class="bi bi-clipboard2-pulse me-2"></i>Patient Clinical Reports &amp; Prescriptions</h3>
+            <p class="text-muted">Review Multi-Agent AI intake findings, approve clinical assessments, and prescribe medications.</p>
+        </div>
+        <span class="badge bg-primary px-3 py-2 fs-6">{{ reports|length }} Total Reports</span>
+    </div>
+
+    {% if reports %}
+    <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>#</th>
+                        <th>Patient Name</th>
+                        <th>Chief Complaint</th>
+                        <th>Risk Assessment</th>
+                        <th>Intake Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reports %}
+                    <tr class="{{ 'table-danger border-start border-danger border-4' if 'EMERGENCY' in r['status'] or 'EMERGENCY' in r['severity'] else '' }}">
+                        <td class="fw-bold">{{ loop.index }}</td>
+                        <td>
+                            <div class="fw-bold">{{ r['first_name'] }} {{ r['last_name'] }}</div>
+                            <small class="text-muted"><i class="bi bi-telephone"></i> {{ r['phone'] }} | {{ r['email'] }}</small>
+                        </td>
+                        <td>
+                            <span class="text-danger fw-semibold">{{ r['chief_complaint'] }}</span>
+                        </td>
+                        <td>
+                            {% if 'EMERGENCY' in r['severity'] %}
+                                <span class="badge bg-danger text-white px-2 py-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>EMERGENCY TRIGGER</span>
+                            {% elif 'High' in r['severity'] or 'Moderate to High' in r['severity'] %}
+                                <span class="badge bg-danger text-white px-2 py-1">{{ r['severity'] }}</span>
+                            {% else %}
+                                <span class="badge bg-success bg-opacity-75 text-white px-2 py-1">{{ r['severity'] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ r['created_at'].strftime('%b %d, %Y %I:%M %p') if r['created_at'] else 'Recent' }}</td>
+                        <td>
+                            {% if 'EMERGENCY' in r['status'] %}
+                                <span class="badge bg-danger text-white px-2 py-1"><i class="bi bi-bell-fill me-1"></i>CRITICAL EMERGENCY</span>
+                            {% elif r['status'] == 'Prescribed' %}
+                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Prescribed</span>
+                            {% elif r['status'] == 'Sent to Doctor' %}
+                                <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Pending Review</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ r['status'] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="/doctor_review_report/{{ r['report_id'] }}" class="btn btn-sm btn-primary rounded-pill px-3">
+                                <i class="bi bi-file-earmark-medical me-1"></i>
+                                {% if r['status'] == 'Prescribed' %}
+                                    View / Update Prescription
+                                {% else %}
+                                    Review &amp; Prescribe
+                                {% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm border-0 text-center p-5 rounded-3">
+        <i class="bi bi-inbox text-muted fs-1 mb-3"></i>
+        <h5 class="fw-bold text-secondary">No patient reports received yet</h5>
+        <p class="text-muted small">When patients complete their clinical intake chatbot session and send reports to you, they will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% include 'doctor_footer.html' %}

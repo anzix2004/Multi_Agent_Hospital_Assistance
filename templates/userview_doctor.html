@@ -1,0 +1,85 @@
+{% include "user_header.html" %}
+
+<h1 class="text-center text-primary">View Top Rated Doctors</h1>
+
+<!-- Search Form for Filtering by Rating -->
+<center>
+    <form method="post">
+        <label for="rating">Search by Minimum Rating:</label>
+        <input type="number" name="rating" id="rating" min="1" max="5" step="0.1" class="form-control-sm" required>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+</center>
+
+<!-- Doctor Table -->
+<table class="table table-bordered table-hover mt-4 align-middle">
+    <thead class="table-success text-center">
+        <tr>
+            <th>Sl No.</th>
+            <th>Doctor</th>
+            <th>Qualification</th>
+            <th>Location</th>
+            <th>Contact</th>
+            <th>Status</th>
+            <th>Average Rating</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    
+    <tbody class="text-center">
+        {% if data['view_doctor'] %}
+            {% for row in data['view_doctor'] %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>
+                        <div class="d-flex align-items-center text-start">
+                            {% if row['path'] %}
+                                <img src="/{{ row['path'] }}" alt="Dr. {{ row['first_name'] }}" 
+                                     style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; margin-right: 12px; border: 2px solid #e2e8f0;"
+                                     onerror="this.src='/static/assets/img/doctors/doctors-1.jpg';">
+                            {% else %}
+                                <div class="rounded-circle bg-light text-primary d-inline-flex align-items-center justify-content-center me-2" style="width: 44px; height: 44px;">
+                                    <i class="bi bi-person-fill fs-5"></i>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <strong class="text-dark">Dr. {{ row['first_name'] }} {{ row['last_name'] }}</strong>
+                                <div class="text-muted small">Specialist Physician</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ row['qualification'] }}</span></td>
+                    <td class="text-start">
+                        <small class="d-block">{{ row['place'] }}</small>
+                        <small class="text-muted">{{ row['house_name'] }}{% if row['landmark'] %}, {{ row['landmark'] }}{% endif %}</small>
+                    </td>
+                    <td><small class="text-muted"><i class="bi bi-telephone me-1"></i>{{ row['phone'] }}</small></td>
+                    <td><span class="badge bg-success-subtle text-success border border-success-subtle">{{ row['status'] }}</span></td>
+                    <td>
+                        {% if row['avg_rating'] != 'No Rating' %}
+                            <span class="fw-bold text-warning">⭐ {{ row['avg_rating'] }} / 5</span>
+                        {% else %}
+                            <span class="text-muted small">No Rating</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex justify-content-center gap-1">
+                            <a href="userviewconsulting_times?doctor_id={{ row['doctor_id'] }}" class="btn btn-info btn-sm rounded-pill text-white" title="Consulting Times">
+                                <i class="bi bi-calendar-event me-1"></i>Times
+                            </a>
+                            <a href="/send_msg?doctor_id={{ row['doctor_id'] }}" class="btn btn-primary btn-sm rounded-pill" title="Direct Chat">
+                                <i class="bi bi-chat-dots-fill me-1"></i>Chat
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="8" class="text-center text-danger py-4">No doctors found.</td>
+            </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+{% include "admin_footer.html" %}

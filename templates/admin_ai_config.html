@@ -1,0 +1,226 @@
+{% include "admin_header.html" %}
+
+<div class="container py-4 my-3">
+    <!-- Header Title -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-cpu-fill text-primary me-2"></i>Multi-Agent AI Configuration
+            </h2>
+            <p class="text-muted small mb-0">
+                Manage centralized API keys and models for <strong>OpenAI Decision Agent</strong> and <strong>DeepSeek Medical Reasoning Agent</strong>.
+            </p>
+        </div>
+        <div>
+            <a href="/admin" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Feedback Message Alert -->
+    {% if msg %}
+    <div class="alert alert-{{ msg_type }} alert-dismissible fade show shadow-sm rounded-3 mb-4" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-{{ 'check-circle-fill' if msg_type == 'success' else 'exclamation-triangle-fill' }} fs-4 me-2"></i>
+            <div>
+                <strong>{{ 'Success!' if msg_type == 'success' else 'Notice' }}</strong> {{ msg }}
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <!-- Real-time Agent Status Cards -->
+    <div class="row g-4 mb-4">
+        <!-- OpenAI Card -->
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden" style="background: linear-gradient(145deg, #f0f7ff, #ffffff); border-left: 5px solid #2563eb !important;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-3 me-3 fs-3">
+                                <i class="bi bi-robot"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0 text-dark">OpenAI Decision Agent</h5>
+                                <small class="text-muted">Primary Diagnostic Synthesis &amp; Triage</small>
+                            </div>
+                        </div>
+                        {% if cfg['openai_configured'] %}
+                            <span class="badge bg-success px-3 py-2 rounded-pill"><i class="bi bi-check-circle-fill me-1"></i> Connected</span>
+                        {% else %}
+                            <span class="badge bg-secondary px-3 py-2 rounded-pill"><i class="bi bi-shield-check me-1"></i> Offline Engine Active</span>
+                        {% endif %}
+                    </div>
+                    <ul class="list-unstyled mb-0 small">
+                        <li class="py-1"><strong>Status:</strong> {{ 'API Key Configured' if cfg['openai_configured'] else 'Local Clinical Heuristic Fallback' }}</li>
+                        <li class="py-1"><strong>Active Model:</strong> <span class="badge bg-light text-dark border">{{ cfg['openai_model'] }}</span></li>
+                        <li class="py-1"><strong>Key Preview:</strong> <code>{{ cfg['openai_key_preview'] }}</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- DeepSeek Card -->
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden" style="background: linear-gradient(145deg, #f0fdfa, #ffffff); border-left: 5px solid #0d9488 !important;">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="p-3 bg-info bg-opacity-10 text-info rounded-3 me-3 fs-3">
+                                <i class="bi bi-diagram-3-fill"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0 text-dark">DeepSeek Reasoning Agent</h5>
+                                <small class="text-muted">Differential Diagnostics &amp; Red-Flag Verification</small>
+                            </div>
+                        </div>
+                        {% if cfg['deepseek_configured'] %}
+                            <span class="badge bg-success px-3 py-2 rounded-pill"><i class="bi bi-check-circle-fill me-1"></i> Connected</span>
+                        {% else %}
+                            <span class="badge bg-secondary px-3 py-2 rounded-pill"><i class="bi bi-shield-check me-1"></i> Offline Engine Active</span>
+                        {% endif %}
+                    </div>
+                    <ul class="list-unstyled mb-0 small">
+                        <li class="py-1"><strong>Status:</strong> {{ 'API Key Configured' if cfg['deepseek_configured'] else 'Local Clinical Heuristic Fallback' }}</li>
+                        <li class="py-1"><strong>Active Model:</strong> <span class="badge bg-light text-dark border">{{ cfg['deepseek_model'] }}</span></li>
+                        <li class="py-1"><strong>Key Preview:</strong> <code>{{ cfg['deepseek_key_preview'] }}</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Configuration Form -->
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="card-title fw-bold text-dark mb-0">
+                <i class="bi bi-sliders me-2 text-primary"></i>API Key &amp; Model Settings
+            </h5>
+        </div>
+        <div class="card-body p-4">
+            <form action="/admin_ai_config" method="POST">
+                <div class="row g-4">
+                    <!-- OpenAI Configuration Column -->
+                    <div class="col-lg-6">
+                        <div class="p-3 bg-light rounded-3 border h-100">
+                            <h6 class="fw-bold text-primary mb-3">
+                                <i class="bi bi-robot me-1"></i> OpenAI Settings
+                            </h6>
+
+                            <div class="mb-3">
+                                <label for="openai_api_key" class="form-label small fw-semibold text-dark">
+                                    OpenAI API Key
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="openai_api_key" name="openai_api_key" 
+                                           placeholder="Enter sk-proj-... (leave blank to keep current)" 
+                                           value="{{ cfg['openai_api_key'] }}">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleVisibility('openai_api_key', this)">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text small text-muted">
+                                    Key is stored securely on the local server in <code>ai_config.json</code>.
+                                </div>
+                            </div>
+
+                            <div class="mb-2">
+                                <label for="openai_model" class="form-label small fw-semibold text-dark">
+                                    Select Model
+                                </label>
+                                <select class="form-select" id="openai_model" name="openai_model">
+                                    <option value="gpt-4o" {{ 'selected' if cfg['openai_model'] == 'gpt-4o' else '' }}>
+                                        gpt-4o (Recommended - Multimodal &amp; High-Acuity Reasoning)
+                                    </option>
+                                    <option value="gpt-4o-mini" {{ 'selected' if cfg['openai_model'] == 'gpt-4o-mini' else '' }}>
+                                        gpt-4o-mini (High Speed / Low Latency)
+                                    </option>
+                                    <option value="gpt-3.5-turbo" {{ 'selected' if cfg['openai_model'] == 'gpt-3.5-turbo' else '' }}>
+                                        gpt-3.5-turbo (Legacy)
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DeepSeek Configuration Column -->
+                    <div class="col-lg-6">
+                        <div class="p-3 bg-light rounded-3 border h-100">
+                            <h6 class="fw-bold text-info mb-3">
+                                <i class="bi bi-diagram-3-fill me-1"></i> DeepSeek Settings
+                            </h6>
+
+                            <div class="mb-3">
+                                <label for="deepseek_api_key" class="form-label small fw-semibold text-dark">
+                                    DeepSeek API Key
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="deepseek_api_key" name="deepseek_api_key" 
+                                           placeholder="Enter sk-... (leave blank to keep current)" 
+                                           value="{{ cfg['deepseek_api_key'] }}">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleVisibility('deepseek_api_key', this)">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text small text-muted">
+                                    Official DeepSeek API key for clinical consensus cross-validation.
+                                </div>
+                            </div>
+
+                            <div class="mb-2">
+                                <label for="deepseek_model" class="form-label small fw-semibold text-dark">
+                                    Select Model
+                                </label>
+                                <select class="form-select" id="deepseek_model" name="deepseek_model">
+                                    <option value="deepseek-chat" {{ 'selected' if cfg['deepseek_model'] == 'deepseek-chat' else '' }}>
+                                        deepseek-chat (DeepSeek-V3 - High Accuracy)
+                                    </option>
+                                    <option value="deepseek-reasoner" {{ 'selected' if cfg['deepseek_model'] == 'deepseek-reasoner' else '' }}>
+                                        deepseek-reasoner (DeepSeek-R1 - Chain-of-Thought Deep Reasoning)
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Callout -->
+                <div class="alert alert-info border-info mt-4 mb-4 small rounded-3" style="background-color: #f0f9ff;">
+                    <div class="d-flex">
+                        <i class="bi bi-info-circle-fill text-primary fs-5 me-2 flex-shrink-0"></i>
+                        <div>
+                            <strong>Multi-Agent Collaborative Architecture:</strong>
+                            When both agents are configured, patient clinical intake summaries are cross-analyzed simultaneously by both OpenAI and DeepSeek to formulate the consensus report, predict specific disease names, and detect emergency red-flags. If keys are omitted or offline, the hospital's verified rule-based clinical engine seamlessly fulfills all intakes with zero system disruption.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Action Buttons -->
+                <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                    <a href="/admin" class="btn btn-secondary rounded-pill px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-check2-circle me-1"></i> Save Configuration
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'bi bi-eye';
+    }
+}
+</script>
+
+{% include "admin_footer.html" %}
