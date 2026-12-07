@@ -9,3 +9,5 @@ pandas>=2.0.0
 numpy>=1.26.0
 scikit-learn>=1.4.0
 requests>=2.31.0
+flask-mail>=0.10.0
+gunicorn>=22.0.0
